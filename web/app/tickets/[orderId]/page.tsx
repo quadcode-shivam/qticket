@@ -1,4 +1,5 @@
 'use client';
+import { ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useEffect } from 'react';
@@ -39,5 +40,5 @@ function Tickets({ orderId }: { orderId: string }) {
 
 export default function Page() {
   const { orderId } = useParams<{ orderId: string }>();
-  return <BuyerPage><Link href="/tickets">← My tickets</Link><Guard role="buyer" login="/login">{() => <Tickets orderId={orderId} />}</Guard></BuyerPage>;
+  return <BuyerPage><Link href="/tickets"><ArrowLeft size={14} aria-hidden /> My tickets</Link><Guard role="buyer" login="/login">{() => <Tickets orderId={orderId} />}</Guard></BuyerPage>;
 }

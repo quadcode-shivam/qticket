@@ -1,4 +1,5 @@
 'use client';
+import { X } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
@@ -84,7 +85,7 @@ export function Modal({ title, children, onClose }: { title: string; children: R
   return (
     <div className="overlay" onClick={onClose}>
       <div className="modal col pop" role="dialog" aria-label={title} onClick={(e) => e.stopPropagation()}>
-        <div className="row between"><h2>{title}</h2><button className="btn g" onClick={onClose} aria-label="Close">✕</button></div>
+        <div className="row between"><h2>{title}</h2><button className="btn g" onClick={onClose} aria-label="Close"><X size={16} aria-hidden /></button></div>
         {children}
       </div>
     </div>
@@ -136,6 +137,9 @@ export function BuyerPage({ children }: { children: React.ReactNode }) {
         <nav aria-label="Main" className="row" style={{ gap: 4 }}>
           {links.map(([href, label]) => <Link key={href} href={href} className={`navlink ${path === href ? 'on' : ''}`}>{label}</Link>)}
         </nav>
+        <form className="headsearch" role="search" action="/events">
+          <input name="q" placeholder="Search events" aria-label="Search events" />
+        </form>
         {profile === null && <Link className="btn" href="/login">Sign in</Link>}
         {home && <Link className="btn s" href={home}>Open dashboard</Link>}
         {profile?.role === 'buyer' && <Link className="btn s" href="/profile">{profile.full_name || profile.email}</Link>}

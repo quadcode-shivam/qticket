@@ -1,4 +1,5 @@
 'use client';
+import { Hourglass, Star } from 'lucide-react';
 import { supabase } from './supabase';
 import { must } from './ui';
 
@@ -17,39 +18,56 @@ export async function loadSeats(eventId: string) {
   }
 }
 
-/** Seats grouped by tier and row. Without onPick it is a read-only view. */
-export function SeatMap({ tiers, seats, selected = [], onPick }:
-  { tiers: { id: string; name: string; price_paise: number }[]; seats: Seat[]; selected?: string[]; onPick?: (s: Seat) => void }) {
+/** Seats grouped by tier and row, drawn as curved rows. Without onPick it is a read-only view. */
+export function SeatMap({ tiers, seats, selected = [], onPick, stage }:
+  { tiers: { id: string; name: string; price_paise: number }[]; seats: Seat[]; selected?: string[]; onPick?: (s: Seat) => void; stage?: React.ReactNode }) {
+  const ordered = [...tiers].sort((a, b) => b.price_paise - a.price_paise);
   return (
-    <div className="col" style={{ overflowX: 'auto' }}>
-      <div className="glass center" style={{ padding: 8, borderRadius: '10px 10px 60px 60px' }}><span className="muted">STAGE</span></div>
-      {[...tiers].sort((a, b) => b.price_paise - a.price_paise).map((tier) => {
+    <div className="seatmap">
+      {stage ?? <div className="stage-drawn"><strong>STAGE</strong></div>}
+      {ordered.map((tier, index) => {
         const mine = seats.filter((s) => s.tier_id === tier.id);
         const rows = [...new Set(mine.map((s) => s.row_label))].sort();
+        const front = index === 0 && ordered.length > 1;
         return (
-          <div key={tier.id}>
-            <p className="center" style={{ margin: '8px 0', fontWeight: 700 }}>{tier.name} · ₹{tier.price_paise / 100}</p>
-            {rows.map((row) => (
-              <div className="seatrow" key={row}>
-                <span>Row {row}</span>
-                {mine.filter((s) => s.row_label === row).sort((a, b) => a.seat_no - b.seat_no).map((s) => {
-                  const state = seatState(s);
-                  const on = selected.includes(s.id);
-                  return (
-                    <button key={s.id} className={`seat ${on ? 'on' : state === 'available' ? '' : state}`} disabled={!onPick || state !== 'available'}
-                      aria-label={`${tier.name} row ${row} seat ${s.seat_no} ${state}`} aria-pressed={on} onClick={() => onPick?.(s)}>
-                      {state === 'sold' ? '×' : s.seat_no}
-                    </button>
-                  );
-                })}
-              </div>
-            ))}
+          <div key={tier.id} className={front ? 'section front' : 'section'}>
+            <p className="section-name">{front && <><Star size={12} aria-hidden /> </>}{tier.name} section · ₹{tier.price_paise / 100}</p>
+            <p className="section-note">{front ? 'Front rows' : 'Main seating area'}</p>
+            {rows.map((row) => {
+              const list = mine.filter((s) => s.row_label === row).sort((a, b) => a.seat_no - b.seat_no);
+              const middle = (list.length - 1) / 2;
+              // the ends of a row sit a little higher than its middle, like a real curved hall
+              const side = (i: number) => (middle ? (i - middle) / middle : 0); // -1 at the left end, 1 at the right end
+              const lift = (i: number) => ({ transform: `translateY(${-18 * side(i) ** 2}px)` });
+              // each chair turns a little so that it faces the middle of the stage
+              const place = (i: number) => ({ ...lift(i), '--turn': `${-16 * side(i)}deg` }) as React.CSSProperties;
+              return (
+                <div className="seatrow" key={row}>
+                  <span style={lift(0)}>Row {row}</span>
+                  {list.map((s, i) => {
+                    const state = seatState(s);
+                    const on = selected.includes(s.id);
+                    return (
+                      <button key={s.id} style={place(i)} className={`seat ${on ? 'on' : state === 'available' ? '' : state}`} disabled={!onPick || state !== 'available'}
+                        aria-label={`${tier.name} row ${row} seat ${s.seat_no} ${state}`} aria-pressed={on} onClick={() => onPick?.(s)}>
+                        {state === 'sold' ? '' : <b>{state === 'held' && !on ? <Hourglass size={11} aria-hidden /> : s.seat_no}</b>}
+                      </button>
+                    );
+                  })}
+                </div>
+              );
+            })}
           </div>
         );
       })}
-      <div className="row" style={{ justifyContent: 'center' }}>
-        <span className="chip">Free</span><span className="chip bad">Selected</span><span className="chip warn">On hold</span><span className="chip">× Sold</span>
-      </div>
+    </div>
+  );
+}
+
+export function Legend() {
+  return (
+    <div className="legend">
+      <span><i className="seat premium" />Premium</span><span><i className="seat" />Standard</span><span><i className="seat on" />Selected</span><span><i className="seat held" />On hold</span><span><i className="seat sold" />Sold</span>
     </div>
   );
 }

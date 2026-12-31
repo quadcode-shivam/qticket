@@ -1,4 +1,5 @@
 'use client';
+import { Plus } from 'lucide-react';
 import { useState } from 'react';
 import { api, supabase } from '@/lib/supabase';
 import { when } from '@/lib/format';
@@ -23,7 +24,7 @@ function Body() {
   }
   return (
     <>
-      <div className="row end"><button className="btn" onClick={() => { setF(empty); setOpen(true); }}>+ Add organiser</button></div>
+      <div className="row end"><button className="btn" onClick={() => { setF(empty); setOpen(true); }}><Plus size={16} aria-hidden /> Add organiser</button></div>
       <div className="glass table-wrap"><table>
         <thead><tr><th>Organiser</th><th>Joined</th><th>Status</th><th>Action</th></tr></thead>
         <tbody>{data.map((o) => (

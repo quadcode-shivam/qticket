@@ -1,4 +1,5 @@
 'use client';
+import { Plus } from 'lucide-react';
 import Link from 'next/link';
 import { money } from '@/lib/format';
 import { loadBookings } from '@/lib/bookings';
@@ -27,5 +28,5 @@ function Body() {
 }
 
 export default function Page() {
-  return <Dashboard role="organiser" title="Dashboard" actions={<Link className="btn" href="/organiser/events/new">+ Create event</Link>}>{() => <Body />}</Dashboard>;
+  return <Dashboard role="organiser" title="Dashboard" actions={<Link className="btn" href="/organiser/events/new"><Plus size={16} aria-hidden /> Create event</Link>}>{() => <Body />}</Dashboard>;
 }

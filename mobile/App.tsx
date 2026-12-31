@@ -114,7 +114,7 @@ function Gate({ userId, onDenied }: { userId: string; onDenied: (message: string
             <Title>Choose event</Title>
             {assignments.map((a) => (
               <Pressable key={a.events.id} accessibilityRole="button" onPress={() => { setCurrent(a); setStats(undefined); setScreen('home'); }}>
-                <Card><Body>{a.events.title}{a.events.id === eventId ? '  ✓' : ''}</Body><Muted>{when(a.events.starts_at)} · {a.gate} · {a.events.status}</Muted></Card>
+                <Card><Body>{a.events.title}{a.events.id === eventId ? '  (selected)' : ''}</Body><Muted>{when(a.events.starts_at)} · {a.gate} · {a.events.status}</Muted></Card>
               </Pressable>
             ))}
           </>

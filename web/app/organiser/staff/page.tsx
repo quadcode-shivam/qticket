@@ -1,4 +1,5 @@
 'use client';
+import { Plus } from 'lucide-react';
 import { useState } from 'react';
 import { api, supabase } from '@/lib/supabase';
 import { Alert, Button, Field, Loading, Dashboard, Modal, must, State, statusChip, useData, useToast, type Profile } from '@/lib/ui';
@@ -26,7 +27,7 @@ function Body({ me }: { me: Profile }) {
 
   return (
     <>
-      <div className="row end"><button className="btn" onClick={() => { setF(empty); setModal('new'); }}>+ Add gate staff</button></div>
+      <div className="row end"><button className="btn" onClick={() => { setF(empty); setModal('new'); }}><Plus size={16} aria-hidden /> Add gate staff</button></div>
       {!data.staff.length ? <State art="people" title="No gate staff yet" text="Add people who will scan tickets with the Android app." /> : (
         <div className="glass table-wrap"><table>
           <thead><tr><th>Name</th><th>Email</th><th>Events</th><th>Status</th><th>Actions</th></tr></thead>

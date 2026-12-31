@@ -1,4 +1,5 @@
 'use client';
+import { Plus } from 'lucide-react';
 import Link from 'next/link';
 import { useState } from 'react';
 import { money, when } from '@/lib/format';
@@ -16,7 +17,7 @@ function Body({ me }: { me: Profile }) {
   }));
   if (error) return <Alert>{error}</Alert>;
   if (!data) return <Loading />;
-  if (!data.events.length) return <State art="cal" title="No events yet" text="Create your first event, add seats and publish it."><Link className="btn" href="/organiser/events/new">+ Create event</Link></State>;
+  if (!data.events.length) return <State art="cal" title="No events yet" text="Create your first event, add seats and publish it."><Link className="btn" href="/organiser/events/new"><Plus size={16} aria-hidden /> Create event</Link></State>;
   const shown = data.events.filter((e) => (filter === 'all' || e.status === filter) && e.title.toLowerCase().includes(q.toLowerCase()));
   return (
     <>
@@ -39,5 +40,5 @@ function Body({ me }: { me: Profile }) {
 }
 
 export default function Page() {
-  return <Dashboard role="organiser" title="Events" actions={<Link className="btn" href="/organiser/events/new">+ Create event</Link>}>{(p) => <Body me={p} />}</Dashboard>;
+  return <Dashboard role="organiser" title="Events" actions={<Link className="btn" href="/organiser/events/new"><Plus size={16} aria-hidden /> Create event</Link>}>{(p) => <Body me={p} />}</Dashboard>;
 }

@@ -1,4 +1,5 @@
 'use client';
+import { ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useState } from 'react';
@@ -17,7 +18,7 @@ function Body({ id, me }: { id: string; me: Profile }) {
   if (!data) return <Loading />;
   return (
     <>
-      <Link href={`/organiser/events/${id}`}>← {data.event.title}</Link>
+      <Link href={`/organiser/events/${id}`}><ArrowLeft size={14} aria-hidden /> {data.event.title}</Link>
       <div className="row top">
         <Card className="grow"><SeatMap tiers={data.event.tiers} seats={data.seats} /></Card>
         <Card className="side">

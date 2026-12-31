@@ -1,4 +1,5 @@
 'use client';
+import { Heart, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase';
 import { day, money } from '@/lib/format';
@@ -19,10 +20,13 @@ export default function Explore() {
   const [weekday, setWeekday] = useState(0);
   const [sort, setSort] = useState<keyof typeof sorts>('soon');
   const [max, setMax] = useState<number | null>(null); // null means any price
+  const [savedOnly, setSavedOnly] = useState(false);
+  const [saved, setSaved] = useState<string[]>([]); // favourites kept in this browser
   const [open, setOpen] = useState(false);
   useEffect(() => {
     const url = new URLSearchParams(location.search);
     setQ(url.get('q') ?? '');
+    try { setSaved(Object.keys(localStorage).filter((k) => k.startsWith('fav:') && localStorage.getItem(k) === '1').map((k) => k.slice(4))); } catch { /* private browsing */ }
     const category = url.get('category');
     if (category) setPicked((p) => ({ ...p, categories: [category] }));
   }, []);
@@ -36,6 +40,7 @@ export default function Explore() {
   // Slider limit: the dearest starting price, rounded up to the next ₹100.
   const top = Math.max(100, ...all.map((e) => Math.ceil(cheapest(e) / 10000) * 100));
   const shown = all.filter((e) =>
+    (!savedOnly || saved.includes(e.id)) &&
     (max === null || cheapest(e) <= max * 100) &&
     `${e.title} ${e.venue} ${e.city}`.toLowerCase().includes(q.trim().toLowerCase()) &&
     (Object.keys(matches) as (keyof Picked)[]).every((key) => !picked[key].length || picked[key].some((v) => matches[key](e, v))) &&
@@ -45,8 +50,8 @@ export default function Explore() {
     : sort === 'name' ? a.title.localeCompare(b.title) : a.starts_at.localeCompare(b.starts_at));
 
   const toggle = (key: keyof Picked, value: string) => setPicked((p) => ({ ...p, [key]: p[key].includes(value) ? p[key].filter((v) => v !== value) : [...p[key], value] }));
-  const reset = () => { setQ(''); setPicked(none); setWithin(0); setWeekday(0); setMax(null); setSort('soon'); };
-  const filtering = !!(q || within || weekday || max !== null || picked.categories.length || picked.cities.length);
+  const reset = () => { setQ(''); setPicked(none); setWithin(0); setWeekday(0); setMax(null); setSavedOnly(false); setSort('soon'); };
+  const filtering = !!(q || within || weekday || savedOnly || max !== null || picked.categories.length || picked.cities.length);
   const cities = [...new Set(all.map((e) => e.city).filter(Boolean))].sort();
   const count = (key: keyof Picked, value: string) => all.filter((e) => matches[key](e, value)).length;
 
@@ -98,15 +103,20 @@ export default function Explore() {
       {filtering && (
         <div className="row">
           <span className="muted">{shown.length} found</span>
-          {(Object.keys(picked) as (keyof Picked)[]).flatMap((key) => picked[key].map((v) => <button key={key + v} className="pill" onClick={() => toggle(key, v)} aria-label={`Remove ${v}`}>{v} ✕</button>))}
-          {max !== null && <button className="pill" onClick={() => setMax(null)}>Up to {money(max * 100)} ✕</button>}
-          {!!within && <button className="pill" onClick={() => setWithin(0)}>{dates[within][0]} ✕</button>}
-          {!!weekday && <button className="pill" onClick={() => setWeekday(0)}>{weekdays[weekday][0]} ✕</button>}
+          {(Object.keys(picked) as (keyof Picked)[]).flatMap((key) => picked[key].map((v) => <button key={key + v} className="pill" onClick={() => toggle(key, v)} aria-label={`Remove ${v}`}>{v} <X size={13} aria-hidden /></button>))}
+          {savedOnly && <button className="pill" onClick={() => setSavedOnly(false)}>Saved <X size={13} aria-hidden /></button>}
+          {max !== null && <button className="pill" onClick={() => setMax(null)}>Up to {money(max * 100)} <X size={13} aria-hidden /></button>}
+          {!!within && <button className="pill" onClick={() => setWithin(0)}>{dates[within][0]} <X size={13} aria-hidden /></button>}
+          {!!weekday && <button className="pill" onClick={() => setWeekday(0)}>{weekdays[weekday][0]} <X size={13} aria-hidden /></button>}
           <button className="pill clear" onClick={reset}>Clear all</button>
         </div>
       )}
       <div className="explore">
         <aside className={`glass card col filters ${open ? 'open' : ''}`}>
+          <fieldset className="checks">
+            <legend>My list</legend>
+            <label><input type="checkbox" checked={savedOnly} onChange={() => setSavedOnly(!savedOnly)} /><span><Heart size={14} aria-hidden /> Saved events</span><small>{all.filter((e) => saved.includes(e.id)).length}</small></label>
+          </fieldset>
           {group('Category', 'categories', categories(all).map((c) => c[0]))}
           <Slider label="Maximum price" min={100} max={top} step={50} value={max ?? top} onChange={(v) => setMax(v >= top ? null : v)} format={(v) => money(v * 100)} />
           {radios('Date', dates, within, setWithin)}

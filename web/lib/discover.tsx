@@ -1,6 +1,7 @@
 'use client';
+import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
 import Link from 'next/link';
-import { useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { EventCard, type EventRow } from './ui';
 
 export const cheapest = (e: EventRow) => Math.min(...e.tiers.map((t) => t.price_paise));
@@ -14,6 +15,13 @@ export const categories = (events: EventRow[]) => [...new Set(events.map((e) => 
 /** A titled, side-scrolling row of events. Hidden when there is nothing to show. */
 export function Rail({ small, big, accent, events, href }: { small: string; big: string; accent: string; events: EventRow[]; href?: string }) {
   const track = useRef<HTMLDivElement>(null);
+  const [scrolls, setScrolls] = useState(false); // arrows only when there is something to scroll to
+  useEffect(() => {
+    const check = () => setScrolls(!!track.current && track.current.scrollWidth > track.current.clientWidth + 2);
+    check();
+    addEventListener('resize', check);
+    return () => removeEventListener('resize', check);
+  }, [events.length]);
   const move = (direction: number) => track.current?.scrollBy({ left: direction * track.current.clientWidth * 0.85, behavior: 'smooth' });
   if (!events.length) return null;
   return (
@@ -21,9 +29,11 @@ export function Rail({ small, big, accent, events, href }: { small: string; big:
       <div className="row between">
         <div><span className="eyebrow">{small}</span><h2 className="display">{big} <em>{accent}</em></h2></div>
         <div className="row">
-          {href && <Link href={href}>See all →</Link>}
-          <button className="arrow" onClick={() => move(-1)} aria-label="Scroll left">‹</button>
-          <button className="arrow" onClick={() => move(1)} aria-label="Scroll right">›</button>
+          {href && <Link href={href}>See all <ArrowRight size={14} aria-hidden /></Link>}
+          {scrolls && <>
+          <button className="arrow" onClick={() => move(-1)} aria-label="Scroll left"><ChevronLeft size={22} aria-hidden /></button>
+          <button className="arrow" onClick={() => move(1)} aria-label="Scroll right"><ChevronRight size={22} aria-hidden /></button>
+          </>}
         </div>
       </div>
       <div className="rail" ref={track}>{events.map((e) => <EventCard key={e.id} e={e} />)}</div>

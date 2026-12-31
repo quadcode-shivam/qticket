@@ -1,4 +1,5 @@
 'use client';
+import { Check, Plus } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { supabase } from '@/lib/supabase';
@@ -34,7 +35,7 @@ function Wizard() {
 
   return (
     <>
-      <ol className="row" style={{ listStyle: 'none', padding: 0, margin: 0 }}>{steps.map((s, i) => <li key={s} className={`chip ${i === step ? 'bad' : i < step ? 'ok' : ''}`}>{i < step ? '✓' : i + 1} {s}</li>)}</ol>
+      <ol className="row" style={{ listStyle: 'none', padding: 0, margin: 0 }}>{steps.map((s, i) => <li key={s} className={`chip ${i === step ? 'bad' : i < step ? 'ok' : ''}`}>{i < step ? <Check size={13} aria-hidden /> : i + 1} {s}</li>)}</ol>
       <Alert>{error}</Alert>
       {step === 0 && <Card>
         <Field label="Event title" value={f.title} onChange={set('title')} maxLength={120} />
@@ -55,7 +56,7 @@ function Wizard() {
           {tiers.length > 1 && <button className="btn d" onClick={() => setTiers(tiers.filter((_, n) => n !== i))}>Remove</button>}
         </div>)}
         <div className="row between">
-          <button className="btn s" disabled={tiers.length >= 5} onClick={() => setTiers([...tiers, { name: '', price: '999', row_count: '3', seats_per_row: '10' }])}>+ Add tier</button>
+          <button className="btn s" disabled={tiers.length >= 5} onClick={() => setTiers([...tiers, { name: '', price: '999', row_count: '3', seats_per_row: '10' }])}><Plus size={16} aria-hidden /> Add tier</button>
           <strong>{capacity} seats in total</strong>
         </div>
       </>}

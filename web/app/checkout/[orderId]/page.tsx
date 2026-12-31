@@ -1,4 +1,5 @@
 'use client';
+import { Steps } from '@/lib/event-ui';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
@@ -85,6 +86,8 @@ function Checkout({ id }: { id: string }) {
   );
 
   return (
+    <>
+    <Steps at={2} />
     <div className="row top">
       <Card className="grow">
         <div className="row"><img className="thumb" src={order.events.image_url} alt="" /><div><strong>{order.events.title}</strong><br /><span className="muted">{when(order.events.starts_at)} · {order.events.venue}</span></div></div>
@@ -101,6 +104,7 @@ function Checkout({ id }: { id: string }) {
         <span className="muted">Razorpay test mode. No real money moves.</span>
       </Card>
     </div>
+    </>
   );
 }
 

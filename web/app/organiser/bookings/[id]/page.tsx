@@ -1,4 +1,5 @@
 'use client';
+import { ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
@@ -19,7 +20,7 @@ function Body({ id }: { id: string }) {
     ['Status', statusChip(b.status)], ['Paid at', b.paid_at ? when(b.paid_at) : '—'], ['Razorpay payment', b.provider_payment_id ?? '—']];
   return (
     <>
-      <Link href="/organiser/bookings">← All bookings</Link>
+      <Link href="/organiser/bookings"><ArrowLeft size={14} aria-hidden /> All bookings</Link>
       <Card><h2>{ref(b.id)}</h2>{rows.map(([k, v]) => <div className="kv" key={k}><span>{k}</span><span>{v}</span></div>)}</Card>
       <Card><h2>Tickets</h2>
         {data.tickets.map((t) => <div className="kv" key={t.id}><span>Seat {t.seats.row_label}{t.seats.seat_no}</span><span>{t.used_at ? `Used ${when(t.used_at)} at ${t.used_gate} ` : ''}{statusChip(t.status)}</span></div>)}
