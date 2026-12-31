@@ -182,3 +182,14 @@ test('browser users cannot fake payments, read QR codes or promote themselves', 
   await assert.rejects(as(buyer, "update seats set status = 'sold'"), /permission denied/);
   await assert.rejects(as(null, 'select * from orders', [], 'anon'), /permission denied/);
 });
+
+test('a visitor without login can browse live events and seats, but not drafts', async () => {
+  const ev = await liveEvent(A);
+  const anon = (sql, params) => as(null, sql, params, 'anon');
+  assert.equal((await anon('select id from events where id = $1', [ev.id])).length, 1);
+  assert.equal((await anon('select id from tiers where event_id = $1', [ev.id])).length, 1);
+  assert.equal((await anon('select id, status from seats where event_id = $1', [ev.id])).length, 10);
+  await admin.query("update events set status = 'draft' where id = $1", [ev.id]);
+  assert.equal((await anon('select id from events where id = $1', [ev.id])).length, 0);
+  assert.equal((await anon('select id, status from seats where event_id = $1', [ev.id])).length, 0);
+});

@@ -83,7 +83,7 @@ end $$;
 
 -- Who may run what. Payment and refund functions are for the server key only.
 revoke execute on all functions in schema public from public, anon, authenticated;
-grant execute on function my_role(), my_org(), owns_event(uuid) to anon, authenticated;
+grant execute on function my_role(), my_org(), owns_event(uuid), is_assigned(uuid) to anon, authenticated;
 grant execute on function hold_seats(uuid, uuid[]), release_order(uuid), cancel_event(uuid), scan_ticket(uuid, text),
   create_event(jsonb), publish_event(uuid), set_tier_price(uuid, int), my_tickets(), event_sales(),
   admin_set_organiser(uuid, text) to authenticated;

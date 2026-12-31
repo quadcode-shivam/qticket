@@ -10,6 +10,10 @@ $$ select p.organiser_id from profiles p join organisers o on o.id = p.organiser
 create function owns_event(p_event uuid) returns boolean language sql stable security definer set search_path = public as
 $$ select exists (select 1 from events where id = p_event and organiser_id = my_org()) $$;
 
+-- security definer: visitors can read events without having access to staff_events
+create function is_assigned(p_event uuid) returns boolean language sql stable security definer set search_path = public as
+$$ select exists (select 1 from staff_events where event_id = p_event and staff_id = auth.uid()) $$;
+
 -- Every new sign-up is a buyer. Other roles are granted only by the server (service key).
 create function handle_new_user() returns trigger language plpgsql security definer set search_path = public as $$
 begin
@@ -44,8 +48,7 @@ grant update (full_name) on profiles to authenticated;
 grant update (title, description, category, venue, city, image_url, starts_at) on events to authenticated;
 
 create policy read_events on events for select using (
-  status in ('live','cancelled') or organiser_id = my_org() or my_role() = 'admin'
-  or exists (select 1 from staff_events s where s.event_id = events.id and s.staff_id = auth.uid()));
+  status in ('live','cancelled') or organiser_id = my_org() or my_role() = 'admin' or is_assigned(id));
 create policy edit_events on events for update using (organiser_id = my_org() and status <> 'cancelled')
   with check (organiser_id = my_org());
 
