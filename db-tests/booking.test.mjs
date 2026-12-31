@@ -193,3 +193,12 @@ test('a visitor without login can browse live events and seats, but not drafts',
   assert.equal((await anon('select id from events where id = $1', [ev.id])).length, 0);
   assert.equal((await anon('select id, status from seats where event_id = $1', [ev.id])).length, 0);
 });
+
+test('gate numbers are only for assigned staff', async () => {
+  const ev = await liveEvent(A);
+  const mine = await user('staff', A.org), stranger = await user('staff', B.org);
+  await admin.query('insert into staff_events (staff_id, event_id) values ($1,$2)', [mine, ev.id]);
+  const [{ r }] = await as(mine, 'select gate_stats($1) r', [ev.id]);
+  assert.deepEqual(r, { sold: 0, checked_in: 0 });
+  await assert.rejects(as(stranger, 'select gate_stats($1)', [ev.id]), /NOT_ASSIGNED/);
+});

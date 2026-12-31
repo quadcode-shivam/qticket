@@ -81,11 +81,20 @@ begin
   update organisers set status = p_status where id = p_org;
 end $$;
 
+-- Gate dashboard numbers, only for staff assigned to the event (staff cannot read orders or tickets directly).
+create function gate_stats(p_event uuid) returns jsonb language plpgsql stable security definer set search_path = public as $$
+begin
+  if my_role() is distinct from 'staff' or not is_assigned(p_event) then raise exception 'NOT_ASSIGNED'; end if;
+  return (select jsonb_build_object(
+    'sold', count(*) filter (where status <> 'void'),
+    'checked_in', count(*) filter (where status = 'used')) from tickets where event_id = p_event);
+end $$;
+
 -- Who may run what. Payment and refund functions are for the server key only.
 revoke execute on all functions in schema public from public, anon, authenticated;
 grant execute on function my_role(), my_org(), owns_event(uuid), is_assigned(uuid) to anon, authenticated;
 grant execute on function hold_seats(uuid, uuid[]), release_order(uuid), cancel_event(uuid), scan_ticket(uuid, text),
   create_event(jsonb), publish_event(uuid), set_tier_price(uuid, int), my_tickets(), event_sales(),
-  admin_set_organiser(uuid, text) to authenticated;
+  admin_set_organiser(uuid, text), gate_stats(uuid) to authenticated;
 grant execute on function confirm_payment(text, text, text, int), claim_refunds(int),
   record_refund(text, text, text, text) to service_role;
