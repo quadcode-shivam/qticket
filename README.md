@@ -2,6 +2,8 @@
 
 Reserved-seat ticketing for organisers, buyers, gate staff and a platform admin.
 
+**Live site:** https://qticket-omega.vercel.app (payments are in Razorpay test mode; no real money moves)
+
 | Part | Built with |
 |---|---|
 | Web (buyer, organiser, admin) and server APIs | Next.js (App Router, Route Handlers), TypeScript |
@@ -36,7 +38,7 @@ docs/DESIGN.md        design note
 cd web
 cp .env.example .env.local    # fill in the values
 npm install
-npm run seed                  # demo users and events
+npm run seed                  # demo users and 35 demo events
 npm run dev
 ```
 
@@ -75,6 +77,16 @@ Password is whatever you set in `SEED_PASSWORD`.
 | Gate staff | staff@qticket.demo, staff2@qticket.demo | Android app |
 | Buyer | buyer@qticket.demo | `/login` |
 
+## What a buyer can do
+Browse and filter events (category, city, price, date, weekday, saved), pick seats on a curved theatre map,
+hold them for 5 minutes, pay, and show a QR ticket. Favourites are kept in the browser only.
+
+## Artwork
+Event posters, chair icons and illustrations are original drawings made for this project
+(`web/scripts/*.py`). Interface icons come from [Lucide](https://lucide.dev) (ISC licence).
+Photos on five events are sample pictures. `web/public/test/` holds temporary test artwork;
+the pages fall back to the poster and a drawn stage if it is deleted.
+
 ## Tests
 ```bash
 ./db-tests/run.sh             # needs PostgreSQL 16 installed (Linux or WSL)
@@ -96,6 +108,7 @@ They run on plain PostgreSQL with a small stand-in for Supabase's auth schema (`
 ## Not finished / limits
 - No file upload for event images; the organiser picks one of six bundled pictures.
 - No "forgot password" email, no booking confirmation email.
-- The seat map is rows per tier, not a drawing of the venue.
+- The seat map draws each tier as curved rows facing a stage; it is not a drawing of the real venue.
+- Event descriptions are short sample text. Venues and events are made up.
 - Refunds that fail are retried by the organiser's button or a once-a-day job, not every few minutes.
 - No rate limiting beyond what Supabase Auth provides.
