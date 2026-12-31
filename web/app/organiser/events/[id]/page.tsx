@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { api, supabase } from '@/lib/supabase';
 import { friendly, money, when } from '@/lib/format';
 import { loadSales } from '@/lib/sales';
@@ -12,6 +12,8 @@ function Body({ id, me }: { id: string; me: Profile }) {
   const [modal, setModal] = useState<'' | 'edit' | 'cancel'>('');
   const [word, setWord] = useState('');
   const [form, setForm] = useState({ title: '', description: '', venue: '', city: '' });
+  const [published, setPublished] = useState(false);
+  useEffect(() => setPublished(location.search.includes('published=1')), []);
   const { data, error, reload } = useData(async () => ({
     event: await must<EventRow>(supabase.from('events').select('*, tiers(*)').eq('id', id).eq('organiser_id', me.organiser_id!).single()),
     sale: (await loadSales()).find((s) => s.event_id === id)!,
@@ -32,6 +34,7 @@ function Body({ id, me }: { id: string; me: Profile }) {
   return (
     <>
       <section className="hero" style={{ minHeight: 240 }}><img src={e.image_url} alt="" /><div>{statusChip(e.status)}<h1>{e.title}</h1><span>{when(e.starts_at)} · {e.venue}, {e.city}</span></div></section>
+      {published && e.status === 'live' && <div className="glass card row up"><img src="/art/ticketok.png" alt="" width={56} /><strong>Your event is live. Buyers can book seats now.</strong></div>}
       {e.status === 'cancelled' && <div className="alert">This event is cancelled. Tickets are void. <Link href="/organiser/refunds">See refunds</Link></div>}
       <div className="stats">
         <Stat label="Seats sold" value={`${sale.sold} / ${sale.capacity}`} />

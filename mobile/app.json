@@ -1,0 +1,16 @@
+{
+  "expo": {
+    "name": "QTicket Gate",
+    "slug": "qticket-gate",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "android": {
+      "package": "com.qticket.gate",
+      "adaptiveIcon": { "foregroundImage": "./assets/adaptive.png", "backgroundColor": "#141414" }
+    },
+    "plugins": [
+      ["expo-camera", { "cameraPermission": "QTicket Gate uses the camera to scan ticket QR codes.", "recordAudioAndroid": false }]
+    ]
+  }
+}

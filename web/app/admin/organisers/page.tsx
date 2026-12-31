@@ -9,11 +9,18 @@ type Org = { id: string; name: string; status: string; created_at: string };
 function Body() {
   const toast = useToast();
   const [open, setOpen] = useState(false);
+  const [suspend, setSuspend] = useState<Org>();
   const empty = { orgName: '', name: '', email: '', password: '' };
   const [f, setF] = useState(empty);
   const { data, error, reload } = useData(() => must<Org[]>(supabase.from('organisers').select('*').order('created_at')));
   if (error) return <Alert>{error}</Alert>;
   if (!data) return <Loading />;
+  async function setStatus(o: Org, status: string) {
+    const { error } = await supabase.rpc('admin_set_organiser', { p_org: o.id, p_status: status });
+    error ? toast.fail(error) : toast.ok(`${o.name}: ${status}`);
+    setSuspend(undefined);
+    await reload();
+  }
   return (
     <>
       <div className="row end"><button className="btn" onClick={() => { setF(empty); setOpen(true); }}>+ Add organiser</button></div>
@@ -21,11 +28,9 @@ function Body() {
         <thead><tr><th>Organiser</th><th>Joined</th><th>Status</th><th>Action</th></tr></thead>
         <tbody>{data.map((o) => (
           <tr key={o.id}><th>{o.name}</th><td>{when(o.created_at)}</td><td>{statusChip(o.status)}</td>
-            <td><Button className={o.status === 'approved' ? 'd' : 's'} onClick={async () => {
-              const status = o.status === 'approved' ? 'suspended' : 'approved';
-              const { error } = await supabase.rpc('admin_set_organiser', { p_org: o.id, p_status: status });
-              error ? toast.fail(error) : toast.ok(`${o.name}: ${status}`); await reload();
-            }}>{o.status === 'approved' ? 'Suspend' : 'Approve'}</Button></td></tr>
+            <td>{o.status === 'approved'
+              ? <button className="btn d" onClick={() => setSuspend(o)}>Suspend</button>
+              : <Button className="s" onClick={() => setStatus(o, 'approved')}>Approve</Button>}</td></tr>
         ))}</tbody>
       </table></div>
       {open && <Modal title="Add organiser" onClose={() => setOpen(false)}>
@@ -36,6 +41,10 @@ function Body() {
         <Button disabled={!f.orgName || !f.email || f.password.length < 8} onClick={async () => {
           try { await api('/api/admin', f); setOpen(false); toast.ok('Organiser created'); await reload(); } catch (e) { toast.fail(e); }
         }}>Create organiser</Button>
+      </Modal>}
+      {suspend && <Modal title={`Suspend ${suspend.name}?`} onClose={() => setSuspend(undefined)}>
+        <span>They lose access to their dashboard and no new tickets can be bought for their events. Existing tickets stay valid.</span>
+        <Button className="d" onClick={() => setStatus(suspend, 'suspended')}>Suspend organiser</Button>
       </Modal>}
       {toast.node}
     </>

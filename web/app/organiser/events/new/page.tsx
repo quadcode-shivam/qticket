@@ -29,7 +29,7 @@ function Wizard() {
     } });
     if (error) return setError(friendly(error));
     if (publish) { const r = await supabase.rpc('publish_event', { p_event: id }); if (r.error) return setError(friendly(r.error)); }
-    router.push(`/organiser/events/${id}`);
+    router.push(`/organiser/events/${id}${publish ? '?published=1' : ''}`);
   }
 
   return (
