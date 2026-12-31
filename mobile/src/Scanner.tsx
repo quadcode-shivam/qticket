@@ -51,7 +51,7 @@ export default function Scanner({ eventId, onDone }: { eventId: string; onDone: 
         {value.result === 'error' && <Muted center>{value.message}</Muted>}
         {(value.result === 'offline' || value.result === 'error') && <Button title="Try this ticket again" onPress={() => { lock.current = false; setOutcome(undefined); check(code); }} />}
         <Button title="Scan next ticket" onPress={next} />
-        <Button title="Back to dashboard" secondary onPress={onDone} />
+        <Button title="Back to event" secondary onPress={onDone} />
       </View>
     );
   }
@@ -76,7 +76,7 @@ export default function Scanner({ eventId, onDone }: { eventId: string; onDone: 
         <View style={s.frame} />
       </View>
       <Muted center>Hold the QR code inside the square.</Muted>
-      <Button title="Back to dashboard" secondary onPress={onDone} />
+      <Button title="Back to event" secondary onPress={onDone} />
     </View>
   );
 }
