@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { supabase } from '@/lib/supabase';
 import { friendly } from '@/lib/format';
-import { Alert, Button, Card, Field, Spinner, useProfile } from '@/lib/ui';
+import { Alert, Button, Field, Logo, Spinner, useProfile } from '@/lib/ui';
 
 export default function SetPassword() {
   const profile = useProfile();
@@ -15,8 +15,9 @@ export default function SetPassword() {
   const back = profile?.role === 'organiser' ? '/organiser' : profile?.role === 'admin' ? '/admin' : '/';
   const strength = Math.min(100, a.length * 7 + (/\d/.test(a) ? 15 : 0) + (/[^A-Za-z0-9]/.test(a) ? 15 : 0));
   return (
-    <div className="wrap" style={{ maxWidth: 480 }}>
-      <Card>
+    <div className="auth">
+      <aside className="auth-art"><Logo /><img src="/illus/booking.svg" alt="" /><p>Keep your account safe with a password only you know.</p></aside>
+      <main className="auth-main"><div className="auth-form">
         <h1>Set your password</h1>
         {!profile ? <Link className="btn" href="/login">Sign in first</Link> : <>
           <span className="muted">{profile.email}</span>
@@ -31,7 +32,7 @@ export default function SetPassword() {
           }}>Save password</Button>
           <Link href={back}>Back</Link>
         </>}
-      </Card>
+      </div></main>
     </div>
   );
 }

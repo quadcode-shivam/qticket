@@ -2,19 +2,23 @@
 import Link from 'next/link';
 import { money, ref } from './format';
 import { seatsOf, type Booking } from './bookings';
+import { DataTable } from './table';
 import { State, statusChip } from './ui';
 
 export function BookingTable({ rows }: { rows: Booking[] }) {
   if (!rows.length) return <State art="ticket" title="No bookings yet" text="Paid bookings appear here." />;
   return (
-    <div className="glass table-wrap"><table>
-      <thead><tr><th>Booking</th><th>Buyer</th><th>Event</th><th>Seats</th><th>Amount</th><th>Status</th></tr></thead>
-      <tbody>{rows.map((b) => (
-        <tr key={b.id}>
-          <th><Link href={`/organiser/bookings/${b.id}`}>{ref(b.id)}</Link></th>
-          <td>{b.profiles?.full_name || b.profiles?.email}</td><td>{b.events.title}</td><td>{seatsOf(b)}</td><td>{money(b.amount_paise)}</td><td>{statusChip(b.status)}</td>
-        </tr>
-      ))}</tbody>
-    </table></div>
+    <DataTable rows={rows} rowKey={(b) => b.id} filename="bookings" placeholder="Search booking, buyer or event"
+      filters={[{ label: 'Status', options: ['paid', 'refund_pending', 'refunded'], match: (b, v) => b.status === v }]}
+      columns={[
+        { label: 'Booking', value: (b) => ref(b.id), render: (b) => <Link href={`/organiser/bookings/${b.id}`}>{ref(b.id)}</Link> },
+        { label: 'Buyer', value: (b) => b.profiles?.full_name || b.profiles?.email },
+        { label: 'Email', value: (b) => b.profiles?.email ?? '', csvOnly: true },
+        { label: 'Event', value: (b) => b.events.title },
+        { label: 'Seats', value: (b) => seatsOf(b) },
+        { label: 'Amount (INR)', value: (b) => b.amount_paise / 100, render: (b) => money(b.amount_paise) },
+        { label: 'Paid on', value: (b) => (b.paid_at ?? b.created_at).slice(0, 10) },
+        { label: 'Status', value: (b) => b.status, render: (b) => statusChip(b.status) },
+      ]} />
   );
 }

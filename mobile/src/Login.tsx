@@ -22,7 +22,7 @@ export default function Login({ message }: { message?: string }) {
     <View style={{ gap: 14 }}>
       <Picture name="qr" />
       <Title>Staff sign in</Title>
-      {!!(error || message) && <Text accessibilityRole="alert" style={{ color: '#ff7a90' }}>{error || message}</Text>}
+      {!!(error || message) && <Text accessibilityRole="alert" style={{ color: '#d61f47' }}>{error || message}</Text>}
       <Input label="Work email" value={email} onChangeText={setEmail} keyboardType="email-address" placeholder="you@company.com" />
       <Input label="Password" value={password} onChangeText={setPassword} secureTextEntry placeholder="Your password" />
       <Button title="Sign in" onPress={signIn} busy={busy} disabled={!configured || !email || !password} />

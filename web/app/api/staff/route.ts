@@ -19,6 +19,7 @@ export const POST = route(async (req) => {
   const { db, org } = await organiser(req);
   const { email, name, password, eventId, gate } = await req.json();
   if (!email || !name || String(password).length < 8) throw new HttpError(400, 'BAD_INPUT');
+  if (eventId && !(await db.rpc('owns_event', { p_event: eventId })).data) throw new HttpError(403, 'NOT_ALLOWED');
   const admin = adminDb();
   const { data, error } = await admin.auth.admin.createUser({ email, password, email_confirm: true, user_metadata: { full_name: name } });
   if (error) throw new HttpError(409, 'EMAIL_IN_USE');

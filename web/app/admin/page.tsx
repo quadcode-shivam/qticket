@@ -2,8 +2,8 @@
 import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
 import { money } from '@/lib/format';
-import { loadSales, NetChart, totals } from '@/lib/sales';
-import { Alert, Card, Dashboard, Loading, Stat, useData } from '@/lib/ui';
+import { Insights, loadSales, totals } from '@/lib/sales';
+import { Alert, Dashboard, Loading, Stat, useData } from '@/lib/ui';
 
 function Body() {
   const { data, error } = useData(async () => {
@@ -20,7 +20,8 @@ function Body() {
         <Stat label="Events" value={data.sales.length} note={`${data.sales.filter((s) => s.status === 'live').length} live`} />
         <Stat label="Net platform sales" value={money(t.net)} note={`${t.sold} tickets`} />
       </div>
-      <Card><div className="row between"><h2>Net sales by event</h2><Link href="/admin/analytics">Analytics</Link></div><NetChart rows={data.sales} /></Card>
+      <Insights rows={data.sales} />
+      <Link className="btn s" href="/admin/analytics">Full sales report</Link>
     </>
   );
 }

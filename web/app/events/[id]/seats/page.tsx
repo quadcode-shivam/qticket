@@ -80,7 +80,7 @@ export default function ChooseSeats() {
             <b className="lamp l1" /><b className="lamp l2" /><b className="lamp r2" /><b className="lamp r1" />
             <span className="floor" />
           </div>
-          <div className="hall-scroll"><div style={{ zoom }}><SeatMap tiers={event.tiers} seats={seats} selected={selected} onPick={pick} stage={<Stage category={event.category} />} /></div></div>
+          <div className="hall-scroll"><div style={{ zoom }}><SeatMap tiers={event.tiers} seats={seats} selected={selected} onPick={pick} stage={<Stage />} /></div></div>
           <div className="row between">
             <div className="row" style={{ gap: 8 }}>
               <button className="tool" onClick={() => setZoom((z) => Math.min(1.6, z + 0.15))} aria-label="Zoom in"><Plus size={16} aria-hidden /></button>

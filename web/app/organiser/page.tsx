@@ -4,8 +4,8 @@ import Link from 'next/link';
 import { money } from '@/lib/format';
 import { loadBookings } from '@/lib/bookings';
 import { BookingTable } from '@/lib/booking-table';
-import { loadSales, NetChart, totals } from '@/lib/sales';
-import { Alert, Card, Dashboard, Loading, Stat, useData } from '@/lib/ui';
+import { Insights, loadSales, totals } from '@/lib/sales';
+import { Alert, Dashboard, Loading, Stat, useData } from '@/lib/ui';
 
 function Body() {
   const { data, error } = useData(async () => ({ sales: await loadSales(), bookings: await loadBookings(5) }));
@@ -20,7 +20,7 @@ function Body() {
         <Stat label="Net after refunds" value={money(t.net)} note={`${money(t.refunded)} refunded`} />
         <Stat label="Refunds pending" value={money(t.pending)} />
       </div>
-      <Card><h2>Net sales by event</h2>{data.sales.length ? <NetChart rows={data.sales} /> : <span className="muted">Create your first event to see sales.</span>}</Card>
+      {data.sales.length ? <Insights rows={data.sales} /> : <span className="muted">Create your first event to see sales.</span>}
       <h2>Recent bookings</h2>
       <BookingTable rows={data.bookings} />
     </>

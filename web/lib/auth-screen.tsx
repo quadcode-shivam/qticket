@@ -1,19 +1,22 @@
 'use client';
+import { LogIn, Mail, User, UserPlus } from 'lucide-react';
 import Link from 'next/link';
 import { useState } from 'react';
 import { supabase } from './supabase';
-import { Alert, Button, Field, loadProfile, Logo, type Profile } from './ui';
+import { PasswordReveal } from '@/vendor/beui/components/motion/password-reveal';
+import { Alert, Button, loadProfile, Logo, type Profile } from './ui';
 import { friendly } from './format';
 
 const home = { buyer: '/', organiser: '/organiser', admin: '/admin', staff: '/' };
 
 /** One sign-in / sign-up screen used by buyers, organisers and the admin. */
-export function AuthScreen({ role, title, line, photo, signup }: { role: Profile['role']; title: string; line: string; photo: string; signup?: boolean }) {
+export function AuthScreen({ role, title, line, signup }: { role: Profile['role']; title: string; line: string; signup?: boolean }) {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [done, setDone] = useState(false);
+  const [again, setAgain] = useState('');
 
   async function submit() {
     setError('');
@@ -36,29 +39,34 @@ export function AuthScreen({ role, title, line, photo, signup }: { role: Profile
     } catch (e) { setError(friendly(e)); }
   }
 
+  const ready = !!email && password.length >= 8 && (!signup || (!!name && password === again));
+  const art = signup ? 'party' : role === 'buyer' ? 'listener' : role === 'admin' ? 'booking' : 'gate';
+
   return (
-    <div className="row" style={{ minHeight: '100vh', alignItems: 'stretch', gap: 0 }}>
-      <section className="hero" style={{ flex: '1 1 480px', borderRadius: 0, minHeight: 280 }}>
-        <img src={photo} alt="" />
-        <div><Logo /><span style={{ fontSize: 18 }}>{line}</span></div>
-      </section>
-      <section className="col" style={{ flex: '1 1 420px', justifyContent: 'center', alignItems: 'center', padding: 28 }}>
+    <div className="auth">
+      <aside className="auth-art">
+        <Logo />
+        <img src={`/illus/${art}.svg`} alt="" />
+        <p>{line}</p>
+      </aside>
+      <main className="auth-main">
         {done ? (
-          <div className="col center pop"><img className="art" src="/illus/cheer.svg" alt="" width={300} /><h2>Signed in</h2><span className="muted">Opening your screen…</span></div>
+          <div className="col center pop"><img src="/illus/cheer.svg" alt="" width={300} style={{ maxWidth: '100%' }} /><h2>Signed in</h2><span className="muted">Opening your screen…</span></div>
         ) : (
-          <form className="glass card col" style={{ width: 420, maxWidth: '100%', padding: 32 }} onSubmit={(e) => e.preventDefault()}>
-            <img src={`/illus/${role === 'buyer' ? 'listener' : 'gate'}.svg`} alt="" style={{ width: 220, alignSelf: 'center' }} />
+          <form className="auth-form" onSubmit={(e) => e.preventDefault()}>
             <h1>{title}</h1>
             <Alert>{error}</Alert>
-            {signup && <Field label="Full name" value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" required />}
-            <Field label="Email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" />
-            <Field label="Password (at least 8 characters)" type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete={signup ? 'new-password' : 'current-password'} />
-            <Button type="submit" className="full" onClick={submit} disabled={!email || password.length < 8 || (!!signup && !name)}>{signup ? 'Create account' : 'Sign in'}</Button>
+            {signup && <label className="line"><span>Full name</span><input value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" /><User size={18} aria-hidden /></label>}
+            <label className="line"><span>Email</span><input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" /><Mail size={18} aria-hidden /></label>
+            <div className="line pw"><label htmlFor="pw">Password (at least 8 characters)</label><PasswordReveal id="pw" value={password} onValueChange={setPassword} autoComplete={signup ? 'new-password' : 'current-password'} /></div>
+            {signup && <div className="line pw"><label htmlFor="pw2">Confirm password</label><PasswordReveal id="pw2" value={again} onValueChange={setAgain} autoComplete="new-password" /></div>}
+            {signup && !!again && password !== again && <span className="bad">The two passwords are different.</span>}
+            <Button type="submit" className="full round" onClick={submit} disabled={!ready}>{signup ? <><UserPlus size={17} aria-hidden /> Create account</> : <><LogIn size={17} aria-hidden /> Sign in</>}</Button>
             {role === 'buyer' && <span className="muted">{signup ? <>Have an account? <Link href="/login">Sign in</Link></> : <>New here? <Link href="/signup">Create an account</Link></>}</span>}
             {role !== 'buyer' && <span className="muted">Accounts are created by the platform. <Link href="/">Back to site</Link></span>}
           </form>
         )}
-      </section>
+      </main>
     </div>
   );
 }

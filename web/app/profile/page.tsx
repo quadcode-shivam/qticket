@@ -25,5 +25,5 @@ function Me({ p }: { p: Profile }) {
 }
 
 export default function Page() {
-  return <BuyerPage><div style={{ maxWidth: 480, width: '100%', margin: '0 auto' }} className="col"><h1>Profile</h1><Guard role="buyer" login="/login">{(p) => <Me p={p} />}</Guard></div></BuyerPage>;
+  return <BuyerPage><div style={{ maxWidth: 480, width: '100%', margin: '0 auto' }} className="col"><Guard role="buyer" login="/login">{(p) => <Me p={p} />}</Guard></div></BuyerPage>;
 }

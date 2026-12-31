@@ -1,5 +1,6 @@
 'use client';
 import { Steps } from '@/lib/event-ui';
+import { confetti } from '@/vendor/beui/components/motion/confetti';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
@@ -39,6 +40,9 @@ function Checkout({ id }: { id: string }) {
     const t = setInterval(async () => { await api('/api/checkout/status', { orderId: id }).catch(() => {}); await reload(); }, 3000);
     return () => clearInterval(t);
   }, [waiting, id, reload]);
+
+  const paid = order?.status === 'paid';
+  useEffect(() => { if (paid) confetti({ count: 140, colors: ['#e50936', '#ff7a90', '#f59e0b', '#ffffff'] }); }, [paid]); // only after the server says paid
 
   if (loadError) return <State art="search" title="Booking not found"><Link className="btn" href="/events">Explore events</Link></State>;
   if (!order) return <Loading />;

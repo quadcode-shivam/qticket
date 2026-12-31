@@ -1,7 +1,11 @@
 'use client';
-import { Plus } from 'lucide-react';
+import { Ban, CalendarPlus, Check, Plus } from 'lucide-react';
 import { useState } from 'react';
 import { api, supabase } from '@/lib/supabase';
+import { DataTable } from '@/lib/table';
+import { ImportButton } from '@/lib/import';
+import { postJobs } from '@/lib/jobs';
+import { Menu } from '@/lib/motion';
 import { Alert, Button, Field, Loading, Dashboard, Modal, must, State, statusChip, useData, useToast, type Profile } from '@/lib/ui';
 
 type Assignment = { staff_id: string; event_id: string; gate: string; events: { title: string } };
@@ -27,20 +31,33 @@ function Body({ me }: { me: Profile }) {
 
   return (
     <>
-      <div className="row end"><button className="btn" onClick={() => { setF(empty); setModal('new'); }}><Plus size={16} aria-hidden /> Add gate staff</button></div>
+      <div className="row end">
+        <ImportButton what="gate staff" columns={['name', 'email', 'password', 'gate']} example={[['Meena Shah', 'meena@example.com', 'ChangeMe@123', 'Main']]}
+          plan={(rows) => postJobs(rows, '/api/staff', (r) => ({ name: r.name, email: r.email, password: r.password, gate: r.gate }))} onDone={reload} />
+        <button className="btn" onClick={() => { setF(empty); setModal('new'); }}><Plus size={16} aria-hidden /> Add gate staff</button>
+      </div>
       {!data.staff.length ? <State art="people" title="No gate staff yet" text="Add people who will scan tickets with the Android app." /> : (
-        <div className="glass table-wrap"><table>
-          <thead><tr><th>Name</th><th>Email</th><th>Events</th><th>Status</th><th>Actions</th></tr></thead>
-          <tbody>{data.staff.map((s) => (
-            <tr key={s.id}><th>{s.full_name}</th><td>{s.email}</td>
-              <td>{data.assigned.filter((a) => a.staff_id === s.id).map((a) => <div key={a.event_id}>{a.events.title} ({a.gate})</div>)}</td>
-              <td>{statusChip(s.disabled ? 'suspended' : 'approved')}</td>
-              <td><div className="row">
-                <button className="btn s" onClick={() => { setF(empty); setModal(s); }}>Assign</button>
-                <Button className={s.disabled ? 's' : 'd'} onClick={() => run('PATCH', { staffId: s.id, disabled: !s.disabled }, s.disabled ? 'Access restored' : 'Access removed')}>{s.disabled ? 'Enable' : 'Disable'}</Button>
-              </div></td></tr>
-          ))}</tbody>
-        </table></div>
+        <DataTable rows={data.staff} rowKey={(s) => s.id} filename="gate-staff" placeholder="Search staff" onBulkDone={reload}
+          bulk={[
+            { label: 'Enable', icon: <Check size={16} aria-hidden />, when: (s) => s.disabled, run: (s) => api('/api/staff', { staffId: s.id, disabled: false }, 'PATCH') },
+            { label: 'Disable', icon: <Ban size={16} aria-hidden />, danger: true, when: (s) => !s.disabled, run: (s) => api('/api/staff', { staffId: s.id, disabled: true }, 'PATCH') },
+          ]}
+          filters={[{ label: 'Status', options: ['active', 'disabled'], match: (s, v) => s.disabled === (v === 'disabled') }]}
+          columns={[
+            { label: 'Name', value: (s) => s.full_name },
+            { label: 'Email', value: (s) => s.email },
+            { label: 'Events', value: (s) => data.assigned.filter((a) => a.staff_id === s.id).map((a) => `${a.events.title} (${a.gate})`).join('; '),
+              render: (s) => {
+                const mine = data.assigned.filter((a) => a.staff_id === s.id);
+                return <>{mine.slice(0, 3).map((a) => <div key={a.event_id}>{a.events.title} ({a.gate})</div>)}{mine.length > 3 && <span className="muted" title={mine.slice(3).map((a) => a.events.title).join(', ')}>+{mine.length - 3} more</span>}</>;
+              } },
+            { label: 'Status', value: (s) => (s.disabled ? 'disabled' : 'active'), render: (s) => statusChip(s.disabled ? 'suspended' : 'approved') },
+            { label: 'Actions', value: () => '', render: (s) => <Menu label={`Actions for ${s.full_name}`} actions={[
+              { label: 'Assign to event', icon: <CalendarPlus size={16} aria-hidden />, onClick: () => { setF(empty); setModal(s); } },
+              { label: s.disabled ? 'Enable' : 'Disable', danger: !s.disabled, icon: s.disabled ? <Check size={16} aria-hidden /> : <Ban size={16} aria-hidden />,
+                onClick: () => run('PATCH', { staffId: s.id, disabled: !s.disabled }, s.disabled ? 'Access restored' : 'Access removed') },
+            ]} /> },
+          ]} />
       )}
       {modal === 'new' && <Modal title="Add gate staff" onClose={() => setModal('')}>
         <Field label="Name" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} />
@@ -48,7 +65,6 @@ function Body({ me }: { me: Profile }) {
         <Field label="Temporary password (8+ characters)" value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} />
         {eventSelect}{gate}
         <Button disabled={!f.name || !f.email || f.password.length < 8} onClick={() => run('POST', f, 'Staff account created')}>Create account</Button>
-        {toast.node}
       </Modal>}
       {modal && modal !== 'new' && <Modal title={`Assign ${modal.full_name}`} onClose={() => setModal('')}>
         {eventSelect}{gate}

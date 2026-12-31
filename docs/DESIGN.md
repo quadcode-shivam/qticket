@@ -76,3 +76,8 @@ UI route guards are for convenience only.
 4. Cancelling a huge event: refunds are sent 100 at a time inside a web request. Fix: a queue worker
    that respects Razorpay rate limits.
 5. `event_sales` counts rows on every dashboard load. Fix: summary tables.
+
+## Admin actions and ticket links
+Migration 005 adds admin functions that check the role inside the database. Events with orders cannot be deleted,
+only cancelled. A shared ticket link is a random token made by the buyer; the public page shows the seat and QR,
+never the buyer's name, email or price, and the buyer can switch it off.

@@ -6,6 +6,7 @@ import { useEffect } from 'react';
 import QRCode from 'qrcode';
 import { supabase } from '@/lib/supabase';
 import { ref, when } from '@/lib/format';
+import { Download, Share } from '@/lib/ticket';
 import { Alert, BuyerPage, Card, Guard, Loading, must, State, statusChip, useData } from '@/lib/ui';
 
 type Ticket = { ticket_id: string; order_id: string; title: string; venue: string; starts_at: string; tier: string; row_label: string; seat_no: number; code: string | null; status: string; qr?: string };
@@ -20,7 +21,10 @@ function Tickets({ orderId }: { orderId: string }) {
   if (error && !data) return <Alert>{error}</Alert>;
   if (!data) return <Loading />;
   if (!data.length) return <State art="search" title="No tickets for this booking"><Link className="btn" href="/tickets">My tickets</Link></State>;
+  const valid = data.flatMap((t) => (t.code ? [{ ...t, code: t.code }] : []));
   return (
+    <>
+    {valid.length > 1 && <div className="row end"><Download tickets={valid} label={`Download all ${valid.length}`} /></div>}
     <div className="grid">
       {data.map((t) => (
         <Card key={t.ticket_id} className="center up">
@@ -32,9 +36,11 @@ function Tickets({ orderId }: { orderId: string }) {
           {statusChip(t.status)}
           <span className="muted">{t.status === 'valid' ? 'Show this at the gate. Works once only.' : t.status === 'used' ? 'Already used for entry.' : 'Cancelled: this ticket cannot be used.'}</span>
           <span className="muted">{ref(t.order_id)}</span>
+          {t.code && <><Download tickets={[{ ...t, code: t.code }]} /><Share ticketId={t.ticket_id} title={t.title} /></>}
         </Card>
       ))}
     </div>
+    </>
   );
 }
 

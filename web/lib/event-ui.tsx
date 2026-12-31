@@ -3,27 +3,17 @@ import { ArrowDown, CalendarPlus, Heart, Share2 } from 'lucide-react';
 import { useState } from 'react';
 import type { EventRow } from './ui';
 
-/**
- * Temporary test artwork in public/test/. To remove it, delete that folder and empty these two maps;
- * a missing file also falls back by itself to the event poster or the drawn stage.
- */
-export const banners: Record<string, string> = { '/posters/openmic.svg': '/test/comedy-banner.jpg' };
-const stages: Record<string, string> = { Comedy: '/test/comedy-stage.jpg' };
-
-export function Banner({ e }: { e: EventRow }) {
-  return <img src={banners[e.image_url] ?? e.image_url} alt="" onError={(x) => { x.currentTarget.onerror = null; x.currentTarget.src = e.image_url; }} />;
+export function Banner({ e, className }: { e: EventRow; className?: string }) {
+  return <img className={className} src={e.image_url} alt="" />;
 }
 
 /** The stage, curved like the seat rows, with spotlights sweeping from behind it towards the seats. */
-export function Stage({ category }: { category: string }) {
-  const [broken, setBroken] = useState(false);
-  const art = stages[category];
+export function Stage() {
   return (
     <div className="stage">
       <div className="beams" aria-hidden="true">{[0, 1, 2, 3, 4, 5, 6].map((n) => <i key={n} />)}</div>
       <div className="stage-face">
-        {art && !broken ? <img src={art} alt="Stage. All seats face the stage." onError={() => setBroken(true)} />
-          : <div className="stage-drawn"><strong>STAGE · PERFORMANCE AREA</strong><span>All seats face the stage <ArrowDown size={13} aria-hidden /></span></div>}
+        <div className="stage-drawn"><strong>STAGE · PERFORMANCE AREA</strong><span>All seats face the stage <ArrowDown size={13} aria-hidden /></span></div>
       </div>
     </div>
   );
@@ -69,7 +59,7 @@ export function EventActions({ e }: { e: EventRow }) {
     <div className="row actions">
       <button className="btn s" onClick={share}>{note || <><Share2 size={16} aria-hidden /> Share</>}</button>
       <button className="btn s" onClick={calendar}><CalendarPlus size={16} aria-hidden /> Add to calendar</button>
-      <button className="btn s" onClick={toggle} aria-pressed={favourite}><Heart size={16} fill={favourite ? 'currentColor' : 'none'} aria-hidden /> {favourite ? 'Saved' : 'Favourite'}</button>
+      <button className="btn s" onClick={toggle} aria-pressed={favourite}><span className={`liquid ${favourite ? 'full' : ''}`} aria-hidden="true"><Heart size={18} /><span><Heart size={18} fill="currentColor" /></span></span> {favourite ? 'Saved' : 'Favourite'}</button>
     </div>
   );
 }

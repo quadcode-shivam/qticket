@@ -1,6 +1,7 @@
 'use client';
 import { api, supabase } from '@/lib/supabase';
 import { money, ref } from '@/lib/format';
+import { DataTable } from '@/lib/table';
 import { Alert, Button, Dashboard, Loading, must, Stat, State, statusChip, useData, useToast } from '@/lib/ui';
 
 type Refund = { id: string; status: string; amount_paise: number; reason: string; error: string | null; attempts: number; order_id: string; orders: { events: { title: string }; profiles: { full_name: string; email: string } } };
@@ -20,13 +21,16 @@ function Body() {
         <Button className="s" onClick={reload}>Refresh</Button>
         <Button onClick={async () => { try { const r = await api('/api/refunds/process'); toast.ok(`${r.processed} refund(s) sent to Razorpay`); } catch (e) { toast.fail(e); } await reload(); }}>Retry pending refunds</Button>
       </div>
-      <div className="glass table-wrap"><table>
-        <thead><tr><th>Booking</th><th>Buyer</th><th>Event</th><th>Amount</th><th>Reason</th><th>Status</th></tr></thead>
-        <tbody>{data.map((r) => (
-          <tr key={r.id}><th>{ref(r.order_id)}</th><td>{r.orders.profiles?.full_name || r.orders.profiles?.email}</td><td>{r.orders.events.title}</td><td>{money(r.amount_paise)}</td>
-            <td>{r.reason.replace(/_/g, ' ')}</td><td>{statusChip(r.status)}{r.error && <div className="bad">{r.error} (tries: {r.attempts})</div>}</td></tr>
-        ))}</tbody>
-      </table></div>
+      <DataTable rows={data} rowKey={(r) => r.id} filename="refunds" placeholder="Search booking, buyer or event"
+        filters={[{ label: 'Status', options: ['pending', 'processing', 'succeeded', 'failed'], match: (r, v) => r.status === v }]}
+        columns={[
+          { label: 'Booking', value: (r) => ref(r.order_id) },
+          { label: 'Buyer', value: (r) => r.orders.profiles?.full_name || r.orders.profiles?.email },
+          { label: 'Event', value: (r) => r.orders.events.title },
+          { label: 'Amount (INR)', value: (r) => r.amount_paise / 100, render: (r) => money(r.amount_paise) },
+          { label: 'Reason', value: (r) => r.reason.replace(/_/g, ' ') },
+          { label: 'Status', value: (r) => r.status, render: (r) => <>{statusChip(r.status)}{r.error && <div className="bad">{r.error} (tries: {r.attempts})</div>}</> },
+        ]} />
       {toast.node}
     </>
   );

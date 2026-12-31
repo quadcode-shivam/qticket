@@ -202,3 +202,34 @@ test('gate numbers are only for assigned staff', async () => {
   assert.deepEqual(r, { sold: 0, checked_in: 0 });
   await assert.rejects(as(stranger, 'select gate_stats($1)', [ev.id]), /NOT_ASSIGNED/);
 });
+
+test('a shared ticket link shows one ticket, only its owner controls it, and it stops when switched off', async () => {
+  const o = await organiser(); const ev = await liveEvent(o); const buyer = await user('buyer'); const other = await user('buyer');
+  const order = await hold(buyer, ev, ev.seats.slice(0, 1).map((s) => s.id ?? s));
+  await attach(order); await pay('evt_share_' + order.id, 'order_' + order.id, 'pay_share_' + order.id, order.amount_paise);
+  const [{ ticket_id }] = await as(buyer, 'select ticket_id from my_tickets()');
+  await assert.rejects(as(other, 'select share_ticket($1)', [ticket_id]), /NOT_ALLOWED/);
+  const [{ t }] = await as(buyer, 'select share_ticket($1) t', [ticket_id]);
+  const open = async (token) => (await as(null, 'select shared_ticket($1) r', [token], 'anon'))[0].r;
+  const seen = await open(t);
+  assert.equal(seen.status, 'valid'); assert.ok(seen.code); assert.equal(seen.email, undefined); assert.equal(seen.holder, undefined);
+  await assert.rejects(as(buyer, 'select share_token from tickets'), /permission denied/);
+  await assert.rejects(as(other, 'select unshare_ticket($1)', [ticket_id]), /NOT_ALLOWED/);
+  await as(buyer, 'select unshare_ticket($1)', [ticket_id]);
+  assert.equal(await open(t), null);
+});
+
+test('admin manages organisers and events, and nothing with sales can be deleted', async () => {
+  const boss = await user('admin'); const o = await organiser(); const ev = await liveEvent(o); const buyer = await user('buyer');
+  const order = await hold(buyer, ev, ev.seats.slice(0, 1).map((s) => s.id ?? s));
+  await assert.rejects(as(o.owner, 'select delete_event($1)', [ev.id]), /HAS_BOOKINGS/);
+  await assert.rejects(as(boss, 'select delete_event($1)', [ev.id]), /HAS_BOOKINGS/);
+  const orgId = (await one('select organiser_id from events where id = $1', [ev.id])).organiser_id;
+  await assert.rejects(as(boss, 'select admin_delete_organiser($1)', [orgId]), /HAS_EVENTS/);
+  await assert.rejects(as(o.owner, "select admin_rename_organiser($1, 'Mine')", [orgId]), /NOT_ALLOWED/);
+  await assert.rejects(as(buyer, 'select delete_event($1)', [ev.id]), /NOT_ALLOWED/);
+  const empty = await liveEvent(o);
+  await as(o.owner, 'select delete_event($1)', [empty.id]);
+  assert.equal(await one('select 1 from events where id = $1', [empty.id]), undefined);
+  assert.ok(order.id);
+});

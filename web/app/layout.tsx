@@ -1,14 +1,15 @@
 import type { Metadata, Viewport } from 'next';
+import '@fontsource-variable/inter';
 import './globals.css';
+import { Providers } from '@/lib/providers';
 
 export const metadata: Metadata = { title: 'QTicket', description: 'Book reserved seats for live events', icons: { icon: '/logo.png' } };
-export const viewport: Viewport = { themeColor: '#141414' };
+export const viewport: Viewport = { themeColor: '#f5f5f7' };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <head><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" /></head>
-      <body>{children}</body>
+      <body>{children}<Providers /></body>
     </html>
   );
 }

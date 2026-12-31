@@ -42,7 +42,10 @@ def person(x, y, s=1.0, shirt=RED, pants=INK, skin=0, hair=0, style='short', lef
         o.append(path('M-34,-218 Q-32,-232 -16,-232 L16,-232 Q32,-232 34,-218 L28,-130 Q0,-122 -28,-130Z', shirt))
         o.append(path('M-11,-232 L11,-232 L7,-132 L-7,-132Z', CREAM, 'opacity=".92"'))
     for side, (elbow, hand) in ((-1, left), (1, right)):
-        o += [line([(27 * side, -215), elbow], shirt, 21), line([elbow, hand], shirt, 17), circle(hand[0], hand[1], 11, sk)]
+        arm = line([(27 * side, -215), elbow], shirt, 21) + line([elbow, hand], shirt, 17) + circle(hand[0], hand[1], 11, sk)
+        if hand[1] < -225:  # raised arms wave from the shoulder
+            arm = f'<g class="wave" style="transform-origin:{27 * side}px -215px;animation-delay:-{(x % 7) / 5}s">{arm}</g>'
+        o.append(arm)
     o.append(circle(0, -268, 27, sk))
     top = {'short': 'M-28,-268 C-32,-306 26,-310 29,-274 C16,-282 4,-290 -4,-283 C-12,-278 -22,-280 -28,-268Z',
            'bun': 'M-28,-262 C-34,-308 34,-308 28,-264 C18,-282 6,-286 -2,-282 C-14,-276 -24,-276 -28,-262Z',
@@ -56,21 +59,27 @@ def person(x, y, s=1.0, shirt=RED, pants=INK, skin=0, hair=0, style='short', lef
     if headphones:
         o.append(f'<path d="M-30,-268 C-32,-318 32,-318 30,-268" fill="none" stroke="{GOLD}" stroke-width="8"/>')
         o += [rect(-40, -282, 16, 30, GOLD, 8), rect(24, -282, 16, 30, GOLD, 8)]
-    return f'<g transform="translate({x},{y}) scale({-s if flip else s},{s})">{"".join(o)}</g>'
+    return f'<g transform="translate({x},{y}) scale({-s if flip else s},{s})"><g class="bob" style="animation-delay:-{(x % 11) / 4}s">{"".join(o)}</g></g>'
 
 def notes(x, y, s=1.0, color=ROSE):
-    return (f'<g transform="translate({x},{y}) scale({s})" fill="{color}" stroke="{color}" stroke-width="4" stroke-linecap="round">'
+    return (f'<g transform="translate({x},{y}) scale({s})" fill="{color}" stroke="{color}" stroke-width="4" stroke-linecap="round"><g class="float" style="animation-delay:-{(x % 5) / 2}s">'
             '<ellipse cx="0" cy="30" rx="8" ry="6"/><path d="M7,30 V0 l18,6" fill="none"/>'
-            '<ellipse cx="44" cy="14" rx="8" ry="6"/><ellipse cx="70" cy="8" rx="8" ry="6"/><path d="M51,14 V-16 L77,-22 V8" fill="none"/></g>')
+            '<ellipse cx="44" cy="14" rx="8" ry="6"/><ellipse cx="70" cy="8" rx="8" ry="6"/><path d="M51,14 V-16 L77,-22 V8" fill="none"/></g></g>')
 
 def confetti(n, w, h, seed):
     rnd = random.Random(seed)
-    return ''.join(circle(rnd.randint(30, w - 30), rnd.randint(20, h), rnd.choice([2, 3, 4]), rnd.choice([RED, ROSE, GOLD, PINK])) for _ in range(n))
+    return ''.join(circle(rnd.randint(30, w - 30), rnd.randint(20, h), rnd.choice([2, 3, 4]), rnd.choice([RED, ROSE, GOLD, PINK]), f'class="twinkle" style="animation-delay:-{i % 9 / 4}s"') for i in range(n))
+
+MOTION = ('<style>.bob{animation:bob 2.6s ease-in-out infinite alternate}.wave{animation:wave 1.1s ease-in-out infinite alternate}'
+          '.float{animation:float 2.2s ease-in-out infinite alternate}.twinkle{animation:twinkle 1.8s ease-in-out infinite alternate}'
+          '@keyframes bob{to{transform:translateY(-6px)}}@keyframes wave{from{transform:rotate(-7deg)}to{transform:rotate(9deg)}}'
+          '@keyframes float{to{transform:translateY(-16px)}}@keyframes twinkle{to{opacity:.2}}'
+          '@media (prefers-reduced-motion:reduce){*{animation:none!important}}</style>')
 
 def svg(name, body, w=600, h=440):
     base = (f'<ellipse cx="{w / 2}" cy="{h / 2 + 20}" rx="{w * .46}" ry="{h * .44}" fill="{RED}" opacity=".13"/>'
             f'<ellipse cx="{w / 2}" cy="{h - 22}" rx="{w * .42}" ry="14" fill="#000" opacity=".35"/>')
-    (OUT / f'{name}.svg').write_text(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}">{base}{body}</svg>')
+    (OUT / f'{name}.svg').write_text(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}">{MOTION}{base}{body}</svg>')
 
 # 1. Listening to music
 svg('listener', notes(105, 110, 1.1) + notes(420, 80, .9, GOLD)

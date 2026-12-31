@@ -7,7 +7,7 @@
     "icon": "./assets/icon.png",
     "android": {
       "package": "com.qticket.gate",
-      "adaptiveIcon": { "foregroundImage": "./assets/adaptive.png", "backgroundColor": "#141414" }
+      "adaptiveIcon": { "foregroundImage": "./assets/adaptive.png", "backgroundColor": "#f5f5f7" }
     },
     "plugins": [
       ["expo-camera", { "cameraPermission": "QTicket Gate uses the camera to scan ticket QR codes.", "recordAudioAndroid": false }]

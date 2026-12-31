@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import { api, supabase } from '@/lib/supabase';
 import { friendly, money, when } from '@/lib/format';
 import { loadSales } from '@/lib/sales';
+import { HoldButton } from '@/lib/motion';
 import { Alert, Button, Card, Dashboard, Field, Loading, Modal, must, Stat, State, statusChip, useData, useToast, type EventRow, type Profile } from '@/lib/ui';
 
 function Body({ id, me }: { id: string; me: Profile }) {
@@ -68,7 +69,7 @@ function Body({ id, me }: { id: string; me: Profile }) {
         <span>{sale.sold} ticket(s) will stop working and every buyer is refunded in full. This cannot be undone.</span>
         <Field label="Type CANCEL to confirm" value={word} onChange={(ev) => setWord(ev.target.value)} />
         <Alert>{word && !'CANCEL'.startsWith(word) ? friendly({ message: 'Type CANCEL in capital letters.' }) : ''}</Alert>
-        <Button className="d" disabled={word !== 'CANCEL'} onClick={cancel}>Cancel event and refund everyone</Button>
+        <HoldButton disabled={word !== 'CANCEL'} onConfirm={cancel}>Hold to cancel and refund everyone</HoldButton>
       </Modal>}
       {toast.node}
     </>

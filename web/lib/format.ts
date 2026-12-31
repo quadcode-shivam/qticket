@@ -17,6 +17,10 @@ const messages: Record<string, string> = {
   SIGN_IN: 'Please sign in again.',
   PAYMENTS_NOT_CONFIGURED: 'Payments are not set up on this server yet.',
   'Invalid login credentials': 'Wrong email or password.',
+  HAS_HISTORY: 'This account has bookings or gate scans, so it cannot be deleted. Disable it instead.',
+  DELETE_ORGANISER: 'This is an organiser account. Delete or suspend the organiser instead.',
+  HAS_BOOKINGS: 'This event has bookings, so it cannot be deleted. Cancel it instead.',
+  HAS_EVENTS: 'This organiser still has events, so it cannot be deleted. Suspend it instead.',
 };
 export const friendly = (e: unknown) => {
   const m = (e as { message?: string })?.message ?? String(e);

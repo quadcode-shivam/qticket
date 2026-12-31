@@ -1,10 +1,11 @@
 'use client';
-import { Heart, X } from 'lucide-react';
+import { X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase';
 import { day, money } from '@/lib/format';
 import { Alert, BuyerPage, EventCard, Loading, must, State, useData, type EventRow } from '@/lib/ui';
 import { categories, cheapest, Rail, Slider } from '@/lib/discover';
+import { Segmented, Switch } from '@/lib/motion';
 
 const DAY = 86400000;
 const dates = [['Any date', Infinity], ['Next 2 weeks', 14], ['Next 30 days', 30], ['Next 60 days', 60]] as const;
@@ -115,12 +116,12 @@ export default function Explore() {
         <aside className={`glass card col filters ${open ? 'open' : ''}`}>
           <fieldset className="checks">
             <legend>My list</legend>
-            <label><input type="checkbox" checked={savedOnly} onChange={() => setSavedOnly(!savedOnly)} /><span><Heart size={14} aria-hidden /> Saved events</span><small>{all.filter((e) => saved.includes(e.id)).length}</small></label>
+            <Switch on={savedOnly} onChange={setSavedOnly}>{`Saved events (${all.filter((e) => saved.includes(e.id)).length})`}</Switch>
           </fieldset>
           {group('Category', 'categories', categories(all).map((c) => c[0]))}
           <Slider label="Maximum price" min={100} max={top} step={50} value={max ?? top} onChange={(v) => setMax(v >= top ? null : v)} format={(v) => money(v * 100)} />
           {radios('Date', dates, within, setWithin)}
-          {radios('Day', weekdays, weekday, setWeekday)}
+          <fieldset className="checks"><legend>Day</legend><Segmented label="Day" value={String(weekday)} options={[['0', 'Any'], ['1', 'Weekend'], ['2', 'Weekday']]} onChange={(v) => setWeekday(Number(v))} /></fieldset>
           {group('City', 'cities', cities)}
           <button className="btn s" onClick={reset}>Reset filters</button>
         </aside>
