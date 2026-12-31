@@ -66,6 +66,14 @@ const theirs = await events('organiser2@qticket.demo', [
   base('Metropolis Jazz Evening', 'Music', 'The Glasshouse', 'Pune', 'jazz', 25, [tier('Table', 1999, 2, 8), tier('General', 899, 4, 12)]),
   base('Underground Sounds', 'Music', 'Vault 8', 'Delhi', 'under', 40, [tier('General', 599, 6, 10)]),
 ]);
+// Thirty more events, shared between the two organisers. Each has its own poster.
+const extra = JSON.parse(readFileSync('scripts/demo-events.json', 'utf8')).map((e) => ({
+  title: e.title, category: e.category, venue: e.venue, city: e.city, image_url: `/posters/${e.poster}.svg`, starts_at: inDays(e.days),
+  description: `${e.title} at ${e.venue}, ${e.city}. Reserved seating, gates open one hour before the show.`,
+  tiers: [tier('Premium', e.top, 2, 10), tier('General', e.base, 4, 10)],
+}));
+mine.push(...await events('organiser@qticket.demo', extra.filter((_, i) => i % 2 === 0)));
+theirs.push(...await events('organiser2@qticket.demo', extra.filter((_, i) => i % 2 === 1)));
 for (const [staffId, ids] of [[staff, mine], [staff2, theirs]]) {
   for (const event_id of ids) ok(await admin.from('staff_events').upsert({ staff_id: staffId, event_id, gate: 'Gate 1' }));
 }

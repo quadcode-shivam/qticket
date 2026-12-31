@@ -44,9 +44,10 @@ export function AuthScreen({ role, title, line, photo, signup }: { role: Profile
       </section>
       <section className="col" style={{ flex: '1 1 420px', justifyContent: 'center', alignItems: 'center', padding: 28 }}>
         {done ? (
-          <div className="col center pop"><img className="art" src="/art/shield.png" alt="" width={140} /><h2>Signed in</h2><span className="muted">Opening your screen…</span></div>
+          <div className="col center pop"><img className="art" src="/illus/cheer.svg" alt="" width={300} /><h2>Signed in</h2><span className="muted">Opening your screen…</span></div>
         ) : (
           <form className="glass card col" style={{ width: 420, maxWidth: '100%', padding: 32 }} onSubmit={(e) => e.preventDefault()}>
+            <img src={`/illus/${role === 'buyer' ? 'listener' : 'gate'}.svg`} alt="" style={{ width: 220, alignSelf: 'center' }} />
             <h1>{title}</h1>
             <Alert>{error}</Alert>
             {signup && <Field label="Full name" value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" required />}

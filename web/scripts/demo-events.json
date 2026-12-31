@@ -1,0 +1,302 @@
+[
+ {
+  "title": "Monsoon Raga Night",
+  "category": "Music",
+  "venue": "Tagore Hall",
+  "city": "Kolkata",
+  "poster": "raga",
+  "days": 12,
+  "top": 1500,
+  "base": 600
+ },
+ {
+  "title": "Bassline Warehouse",
+  "category": "Music",
+  "venue": "Dock 9",
+  "city": "Mumbai",
+  "poster": "bass",
+  "days": 15,
+  "top": 1800,
+  "base": 900
+ },
+ {
+  "title": "Acoustic Under the Stars",
+  "category": "Music",
+  "venue": "Lakeside Lawn",
+  "city": "Udaipur",
+  "poster": "acoustic",
+  "days": 18,
+  "top": 1200,
+  "base": 500
+ },
+ {
+  "title": "Retro Vinyl Party",
+  "category": "Music",
+  "venue": "The Record Room",
+  "city": "Bengaluru",
+  "poster": "vinyl",
+  "days": 21,
+  "top": 900,
+  "base": 400
+ },
+ {
+  "title": "Sufi Qawwali Evening",
+  "category": "Music",
+  "venue": "Haveli Courtyard",
+  "city": "Jaipur",
+  "poster": "sufi",
+  "days": 27,
+  "top": 2000,
+  "base": 700
+ },
+ {
+  "title": "Indie Rooftop Sessions",
+  "category": "Music",
+  "venue": "Skyline Terrace",
+  "city": "Hyderabad",
+  "poster": "rooftop",
+  "days": 33,
+  "top": 1100,
+  "base": 550
+ },
+ {
+  "title": "Metal Mayhem Fest",
+  "category": "Music",
+  "venue": "Iron Yard",
+  "city": "Pune",
+  "poster": "metal",
+  "days": 38,
+  "top": 1600,
+  "base": 800
+ },
+ {
+  "title": "Symphony of Strings",
+  "category": "Music",
+  "venue": "National Theatre",
+  "city": "Delhi",
+  "poster": "strings",
+  "days": 52,
+  "top": 2500,
+  "base": 900
+ },
+ {
+  "title": "Sunburn Beach Beats",
+  "category": "Music",
+  "venue": "Palm Shore",
+  "city": "Goa",
+  "poster": "beach",
+  "days": 70,
+  "top": 3000,
+  "base": 1200
+ },
+ {
+  "title": "Hip Hop Cypher",
+  "category": "Music",
+  "venue": "Block 21",
+  "city": "Chandigarh",
+  "poster": "hiphop",
+  "days": 48,
+  "top": 999,
+  "base": 499
+ },
+ {
+  "title": "Night Cricket Derby",
+  "category": "Sports",
+  "venue": "Sardar Grounds",
+  "city": "Ahmedabad",
+  "poster": "cricket",
+  "days": 14,
+  "top": 1400,
+  "base": 450
+ },
+ {
+  "title": "Football Super Sunday",
+  "category": "Sports",
+  "venue": "Salt Lake Arena",
+  "city": "Kolkata",
+  "poster": "football",
+  "days": 22,
+  "top": 1100,
+  "base": 350
+ },
+ {
+  "title": "Pro Kabaddi Clash",
+  "category": "Sports",
+  "venue": "Indoor Stadium",
+  "city": "Patna",
+  "poster": "kabaddi",
+  "days": 29,
+  "top": 700,
+  "base": 250
+ },
+ {
+  "title": "Hoops Showdown",
+  "category": "Sports",
+  "venue": "Metro Court",
+  "city": "Chennai",
+  "poster": "hoops",
+  "days": 36,
+  "top": 900,
+  "base": 350
+ },
+ {
+  "title": "Midnight City Marathon",
+  "category": "Sports",
+  "venue": "Marine Drive Gate",
+  "city": "Mumbai",
+  "poster": "marathon",
+  "days": 55,
+  "top": 800,
+  "base": 300
+ },
+ {
+  "title": "Badminton Masters",
+  "category": "Sports",
+  "venue": "Gachibowli Hall",
+  "city": "Hyderabad",
+  "poster": "badminton",
+  "days": 63,
+  "top": 1200,
+  "base": 400
+ },
+ {
+  "title": "Grand Prix Karting",
+  "category": "Sports",
+  "venue": "Speedway Park",
+  "city": "Noida",
+  "poster": "karting",
+  "days": 80,
+  "top": 1500,
+  "base": 750
+ },
+ {
+  "title": "Open Mic Comedy Night",
+  "category": "Comedy",
+  "venue": "Laugh Lounge",
+  "city": "Indore",
+  "poster": "openmic",
+  "days": 10,
+  "top": 600,
+  "base": 300
+ },
+ {
+  "title": "Standup Saturday",
+  "category": "Comedy",
+  "venue": "The Habitat Room",
+  "city": "Mumbai",
+  "poster": "standup",
+  "days": 17,
+  "top": 900,
+  "base": 450
+ },
+ {
+  "title": "Improv Madness",
+  "category": "Comedy",
+  "venue": "Box Studio",
+  "city": "Pune",
+  "poster": "improv",
+  "days": 31,
+  "top": 700,
+  "base": 350
+ },
+ {
+  "title": "Family Comedy Gala",
+  "category": "Comedy",
+  "venue": "City Auditorium",
+  "city": "Surat",
+  "poster": "gala",
+  "days": 44,
+  "top": 1000,
+  "base": 500
+ },
+ {
+  "title": "The Last Monsoon",
+  "category": "Theatre",
+  "venue": "Prithvi Stage",
+  "city": "Mumbai",
+  "poster": "drama",
+  "days": 19,
+  "top": 1100,
+  "base": 500
+ },
+ {
+  "title": "Masks and Mirrors",
+  "category": "Theatre",
+  "venue": "Kala Mandir",
+  "city": "Bhopal",
+  "poster": "masks",
+  "days": 34,
+  "top": 800,
+  "base": 350
+ },
+ {
+  "title": "Kathak Dance Drama",
+  "category": "Theatre",
+  "venue": "Ravindra Bhavan",
+  "city": "Lucknow",
+  "poster": "dance",
+  "days": 41,
+  "top": 1300,
+  "base": 500
+ },
+ {
+  "title": "Shadow Puppet Tales",
+  "category": "Theatre",
+  "venue": "Children's Theatre",
+  "city": "Mysuru",
+  "poster": "puppet",
+  "days": 58,
+  "top": 500,
+  "base": 250
+ },
+ {
+  "title": "Magic After Dark",
+  "category": "Theatre",
+  "venue": "Grand Opera House",
+  "city": "Kochi",
+  "poster": "magic",
+  "days": 66,
+  "top": 1400,
+  "base": 600
+ },
+ {
+  "title": "DevCraft Summit",
+  "category": "Conference",
+  "venue": "Tech Convention Centre",
+  "city": "Bengaluru",
+  "poster": "code",
+  "days": 25,
+  "top": 2999,
+  "base": 999
+ },
+ {
+  "title": "Startup Pitch Day",
+  "category": "Conference",
+  "venue": "Innovation Hub",
+  "city": "Gurugram",
+  "poster": "startup",
+  "days": 39,
+  "top": 1999,
+  "base": 499
+ },
+ {
+  "title": "AI and Robotics Expo",
+  "category": "Conference",
+  "venue": "Expo Grounds",
+  "city": "Delhi",
+  "poster": "robot",
+  "days": 50,
+  "top": 2499,
+  "base": 799
+ },
+ {
+  "title": "Design Future Forum",
+  "category": "Conference",
+  "venue": "Art District Hall",
+  "city": "Jaipur",
+  "poster": "design",
+  "days": 73,
+  "top": 1799,
+  "base": 699
+ }
+]

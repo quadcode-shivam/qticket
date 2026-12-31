@@ -50,10 +50,13 @@ export const Stat = ({ label, value, note }: { label: string; value: React.React
   <div className="glass card stat"><span className="muted">{label}</span><b>{value}</b><span className="muted">{note}</span></div>;
 
 /** A full "state" screen: picture, title, text, actions. */
+/** States that get a full illustration; the others keep their small icon. */
+const scenes: Record<string, string> = { search: 'search', ticket: 'listener', cal: 'concert', coins: 'refund', ticketok: 'cheer', people: 'party', cardx: 'search' };
+
 export function State({ art, title, text, children }: { art: string; title: string; text?: React.ReactNode; children?: React.ReactNode }) {
   return (
     <div className="glass card col center up" style={{ padding: 44 }}>
-      <img className="art pop" src={`/art/${art}.png`} alt="" style={{ width: 160 }} />
+      <img className="art pop" src={scenes[art] ? `/illus/${scenes[art]}.svg` : `/art/${art}.png`} alt="" style={{ width: scenes[art] ? 320 : 160, maxWidth: '100%' }} />
       <h2 style={{ fontSize: 24 }}>{title}</h2>
       {text && <div className="muted" style={{ maxWidth: 460 }}>{text}</div>}
       <div className="row" style={{ justifyContent: 'center' }}>{children}</div>
