@@ -193,7 +193,7 @@ export function BuyerPage({ children, kicker, title, back }: { children: React.R
       {children}
       <SiteFooter />
       <Dock left={[{ href: '/', label: 'Discover', icon: Compass }, { href: '/events', label: 'Explore', icon: LayoutGrid }]}
-        centre={{ href: '/events', label: 'Book tickets', icon: Plus }}
+        centre={{ href: '/events', label: 'Book', icon: Plus }}
         right={[{ href: '/tickets', label: 'Tickets', icon: Ticket }, { href: '/profile', label: 'Profile', icon: CircleUserRound }]} />
     </div>
   );
@@ -240,7 +240,7 @@ function Shell({ role, title, actions, me, children }: { role: 'organiser' | 'ad
   }, [role, path]);
   const signOut = async () => { await supabase.auth.signOut(); location.href = `/${role}/login`; };
   const all = pages[role].map(([href, label, icon]) => ({ href, label, icon, count: href.endsWith('/refunds') ? waiting : 0 }));
-  const centre = role === 'organiser' ? { href: '/organiser/events/new', label: 'Create event', icon: Plus } : { href: '/admin/events', label: 'Events', icon: CalendarPlus };
+  const centre = role === 'organiser' ? { href: '/organiser/events/new', label: 'Create', icon: Plus } : { href: '/admin/events', label: 'Events', icon: CalendarPlus };
   const rest = all.slice(3).filter((p) => p.href !== centre.href);
   return (
     <div className="wrap shell">
