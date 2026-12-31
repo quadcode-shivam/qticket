@@ -1,6 +1,6 @@
 'use client';
 import Link from 'next/link';
-import { money, ref } from './format';
+import { isoDay, money, ref } from './format';
 import { seatsOf, type Booking } from './bookings';
 import { DataTable } from './table';
 import { State, statusChip } from './ui';
@@ -17,7 +17,7 @@ export function BookingTable({ rows }: { rows: Booking[] }) {
         { label: 'Event', value: (b) => b.events.title },
         { label: 'Seats', value: (b) => seatsOf(b) },
         { label: 'Amount (INR)', value: (b) => b.amount_paise / 100, render: (b) => money(b.amount_paise) },
-        { label: 'Paid on', value: (b) => (b.paid_at ?? b.created_at).slice(0, 10) },
+        { label: 'Paid on', value: (b) => isoDay(b.paid_at ?? b.created_at) },
         { label: 'Status', value: (b) => b.status, render: (b) => statusChip(b.status) },
       ]} />
   );

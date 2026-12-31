@@ -10,7 +10,7 @@ import { Switch as Toggle } from '@/vendor/beui/components/motion/switch';
 export function HoldButton({ onConfirm, children, disabled, ms = 1100 }: { onConfirm: () => unknown; children: React.ReactNode; disabled?: boolean; ms?: number }) {
   const [round, setRound] = useState(0); // a new round resets the filled button after the work is done
   return (
-    <HoldActionButton key={round} type="horizontal" holdDuration={ms} disabled={disabled} className="holdbtn h-12 min-w-0 w-full" fillClassName="bg-[#ff5470]"
+    <HoldActionButton key={round} type="horizontal" holdDuration={ms} disabled={disabled} className="holdbtn h-12 min-w-0 w-full" fillClassName="bg-[#ef3a5d]"
       holdingLabel="Keep holding…" completeLabel="Working…" onHoldComplete={async () => { try { await onConfirm(); } finally { setRound((n) => n + 1); } }}>
       {children}
     </HoldActionButton>

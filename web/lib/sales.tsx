@@ -2,7 +2,7 @@
 import { supabase } from './supabase';
 import { Printer } from 'lucide-react';
 import { useState } from 'react';
-import { money } from './format';
+import { isoDay, money } from './format';
 import { Columns, Donut, Funnel, Progress, Rings, Trend } from './charts';
 import { Segmented } from './motion';
 import { DataTable, type Column } from './table';
@@ -25,7 +25,7 @@ export function SalesTable({ rows }: { rows: Sale[] }) {
       filters={[{ label: 'Status', options: ['live', 'draft', 'cancelled'], match: (r, v) => r.status === v }]}
       columns={[
         { label: 'Event', value: (r) => r.title },
-        { label: 'Date', value: (r) => r.starts_at.slice(0, 10) },
+        { label: 'Date', value: (r) => isoDay(r.starts_at) },
         { label: 'Status', value: (r) => r.status, render: (r) => statusChip(r.status) },
         { label: 'Sold', value: (r) => Number(r.sold), render: (r) => `${r.sold} / ${r.capacity}` },
         { label: 'Capacity', value: (r) => Number(r.capacity), csvOnly: true },
@@ -88,7 +88,7 @@ export function Insights({ rows }: { rows: Sale[] }) {
 export function Report({ rows }: { rows: Sale[] }) {
   const [from, setFrom] = useState('');
   const [to, setTo] = useState('');
-  const shown = rows.filter((r) => (!from || r.starts_at.slice(0, 10) >= from) && (!to || r.starts_at.slice(0, 10) <= to));
+  const shown = rows.filter((r) => (!from || isoDay(r.starts_at) >= from) && (!to || isoDay(r.starts_at) <= to));
   const t = totals(shown);
   return (
     <>
