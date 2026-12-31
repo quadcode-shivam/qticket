@@ -22,7 +22,7 @@ function Body({ id }: { id: string }) {
       <Link href="/organiser/bookings">← All bookings</Link>
       <Card><h2>{ref(b.id)}</h2>{rows.map(([k, v]) => <div className="kv" key={k}><span>{k}</span><span>{v}</span></div>)}</Card>
       <Card><h2>Tickets</h2>
-        {data.tickets.map((t) => <div className="kv" key={t.id}><span>Seat {t.seats.row_label}{t.seats.seat_no}</span><span>{t.used_at ? `Used ${when(t.used_at)} at gate ${t.used_gate} ` : ''}{statusChip(t.status)}</span></div>)}
+        {data.tickets.map((t) => <div className="kv" key={t.id}><span>Seat {t.seats.row_label}{t.seats.seat_no}</span><span>{t.used_at ? `Used ${when(t.used_at)} at ${t.used_gate} ` : ''}{statusChip(t.status)}</span></div>)}
       </Card>
     </>
   );

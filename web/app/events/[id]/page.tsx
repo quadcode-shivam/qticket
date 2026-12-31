@@ -1,6 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
+import { loadSeats, seatState } from '@/lib/seat-map';
 import { supabase } from '@/lib/supabase';
 import { money, when } from '@/lib/format';
 import { BuyerPage, Card, Chip, Loading, must, State, useData, type EventRow } from '@/lib/ui';
@@ -9,8 +10,8 @@ export default function EventDetails() {
   const { id } = useParams<{ id: string }>();
   const { data, error } = useData(async () => {
     const event = await must<EventRow>(supabase.from('events').select('*, tiers(*)').eq('id', id).single());
-    const seats = await must<{ status: string; held_until: string | null }[]>(supabase.from('seats').select('status, held_until').eq('event_id', id).limit(5000));
-    const free = seats.filter((s) => s.status === 'available' || (s.status === 'held' && new Date(s.held_until!) <= new Date())).length;
+    const seats = await loadSeats(id);
+    const free = seats.filter((s) => seatState(s) === 'available').length;
     return { event, free, total: seats.length };
   }, [id]);
 

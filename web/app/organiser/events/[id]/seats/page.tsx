@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useState } from 'react';
 import { supabase } from '@/lib/supabase';
-import { SeatMap, type Seat } from '@/lib/seat-map';
+import { loadSeats, SeatMap, type Seat } from '@/lib/seat-map';
 import { Alert, Button, Card, Dashboard, Loading, must, useData, useToast, type EventRow, type Profile } from '@/lib/ui';
 
 function Body({ id, me }: { id: string; me: Profile }) {
@@ -11,7 +11,7 @@ function Body({ id, me }: { id: string; me: Profile }) {
   const [prices, setPrices] = useState<Record<string, string>>({});
   const { data, error, reload } = useData(async () => ({
     event: await must<EventRow>(supabase.from('events').select('*, tiers(*)').eq('id', id).eq('organiser_id', me.organiser_id!).single()),
-    seats: await must<Seat[]>(supabase.from('seats').select('id, tier_id, row_label, seat_no, status, held_until').eq('event_id', id).limit(5000)),
+    seats: await loadSeats(id),
   }), [id]);
   if (error) return <Alert>{error}</Alert>;
   if (!data) return <Loading />;

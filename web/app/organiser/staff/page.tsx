@@ -32,7 +32,7 @@ function Body({ me }: { me: Profile }) {
           <thead><tr><th>Name</th><th>Email</th><th>Events</th><th>Status</th><th>Actions</th></tr></thead>
           <tbody>{data.staff.map((s) => (
             <tr key={s.id}><th>{s.full_name}</th><td>{s.email}</td>
-              <td>{data.assigned.filter((a) => a.staff_id === s.id).map((a) => <div key={a.event_id}>{a.events.title} (gate {a.gate})</div>)}</td>
+              <td>{data.assigned.filter((a) => a.staff_id === s.id).map((a) => <div key={a.event_id}>{a.events.title} ({a.gate})</div>)}</td>
               <td>{statusChip(s.disabled ? 'suspended' : 'approved')}</td>
               <td><div className="row">
                 <button className="btn s" onClick={() => { setF(empty); setModal(s); }}>Assign</button>

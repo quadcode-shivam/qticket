@@ -76,3 +76,4 @@ th, td { text-align: left; padding: 13px 14px; border-bottom: 1px solid rgba(255
 @keyframes shake { 0%,100% { transform: none } 20%,60% { transform: translateX(-10px) } 40%,80% { transform: translateX(10px) } }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
 @media (max-width: 700px) { .wrap, .main { padding: 14px; } .side { max-width: 100%; } .hero > div { padding: 20px; } }
+input[type=range], input[type=checkbox] { accent-color: #e50936; }

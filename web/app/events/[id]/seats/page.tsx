@@ -4,7 +4,7 @@ import { useParams, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase';
 import { friendly, money } from '@/lib/format';
-import { SeatMap, seatState, type Seat } from '@/lib/seat-map';
+import { loadSeats, SeatMap, seatState, type Seat } from '@/lib/seat-map';
 import { BuyerPage, Button, Card, Loading, Modal, must, State, useData, useProfile, type EventRow } from '@/lib/ui';
 
 export default function ChooseSeats() {
@@ -15,7 +15,7 @@ export default function ChooseSeats() {
   const [problem, setProblem] = useState('');
   const { data, error, reload } = useData(async () => ({
     event: await must<EventRow>(supabase.from('events').select('*, tiers(*)').eq('id', id).single()),
-    seats: await must<Seat[]>(supabase.from('seats').select('id, tier_id, row_label, seat_no, status, held_until').eq('event_id', id).limit(5000)),
+    seats: await loadSeats(id),
     pending: await must<{ id: string }[]>(supabase.from('orders').select('id').eq('event_id', id).eq('status', 'pending').gt('hold_expires_at', new Date().toISOString())).catch(() => []),
   }), [id]);
 
@@ -51,7 +51,7 @@ export default function ChooseSeats() {
   return (
     <BuyerPage>
       <h1>{event.title}: select seats</h1>
-      {pending.length > 0 && <div className="glass card row between"><span>You have seats on hold for this event.</span><Link className="btn" href={`/checkout/${pending[0].id}`}>Continue to payment</Link></div>}
+      {profile?.role === 'buyer' && pending.length > 0 && <div className="glass card row between"><span>You have seats on hold for this event.</span><Link className="btn" href={`/checkout/${pending[0].id}`}>Continue to payment</Link></div>}
       <div className="row top">
         <Card className="grow"><SeatMap tiers={event.tiers} seats={seats} selected={selected} onPick={pick} /></Card>
         <Card className="side">

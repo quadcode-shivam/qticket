@@ -48,7 +48,7 @@ function Body({ id, me }: { id: string; me: Profile }) {
       </div>
       <Card>
         <div className="row between"><h2>Gate staff</h2><Link href="/organiser/staff">Manage staff</Link></div>
-        {staff.map((s, i) => <div className="kv" key={i}><span>{s.profiles.full_name} · {s.profiles.email}</span><span>Gate {s.gate}</span></div>)}
+        {staff.map((s, i) => <div className="kv" key={i}><span>{s.profiles.full_name} · {s.profiles.email}</span><span>{s.gate}</span></div>)}
         {!staff.length && <span className="muted">Nobody assigned yet.</span>}
       </Card>
       {modal === 'edit' && <Modal title="Edit event" onClose={() => setModal('')}>
