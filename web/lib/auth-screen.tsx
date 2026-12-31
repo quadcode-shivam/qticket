@@ -2,6 +2,7 @@
 import { LogIn, Mail, User, UserPlus } from 'lucide-react';
 import Link from 'next/link';
 import { useState } from 'react';
+import { AuthScene, type Mood } from './auth-scene';
 import { supabase } from './supabase';
 import { PasswordReveal } from '@/vendor/beui/components/motion/password-reveal';
 import { Alert, Button, loadProfile, Logo, type Profile } from './ui';
@@ -17,6 +18,8 @@ export function AuthScreen({ role, title, line, signup }: { role: Profile['role'
   const [error, setError] = useState('');
   const [done, setDone] = useState(false);
   const [again, setAgain] = useState('');
+  const [focus, setFocus] = useState<'' | 'email' | 'pw'>('');
+  const [peek, setPeek] = useState(false); // is a password on show?
 
   async function submit() {
     setError('');
@@ -35,25 +38,29 @@ export function AuthScreen({ role, title, line, signup }: { role: Profile['role'
       setDone(true);
       const next = new URLSearchParams(location.search).get('next');
       const target = next?.startsWith('/') && !next.startsWith('//') ? next : home[profile.role];
-      setTimeout(() => { location.href = target; }, 600);
+      setTimeout(() => { location.href = target; }, 1400); // time to celebrate
     } catch (e) { setError(friendly(e)); }
   }
 
   const ready = !!email && password.length >= 8 && (!signup || (!!name && password === again));
-  const art = signup ? 'party' : role === 'buyer' ? 'listener' : role === 'admin' ? 'booking' : 'gate';
+  const mood: Mood = done ? 'success' : error ? 'error' : peek ? 'peek' : focus === 'pw' ? 'hide' : focus === 'email' ? 'email' : 'idle';
 
   return (
     <div className="auth">
       <aside className="auth-art">
         <Logo />
-        <img src={`/illus/${art}.svg`} alt="" />
+        <AuthScene mood={mood} typed={email.length} />
         <p>{line}</p>
       </aside>
       <main className="auth-main">
         {done ? (
-          <div className="col center pop"><img src="/illus/cheer.svg" alt="" width={300} style={{ maxWidth: '100%' }} /><h2>Signed in</h2><span className="muted">Opening your screen…</span></div>
+          <div className="col center pop"><h2>Signed in</h2><span className="muted">Opening your screen…</span></div>
         ) : (
-          <form className="auth-form" onSubmit={(e) => e.preventDefault()}>
+          <form className="auth-form" onSubmit={(e) => e.preventDefault()}
+            onFocus={(e) => setFocus(e.target.closest('.pw') ? 'pw' : e.target.getAttribute('type') === 'email' ? 'email' : '')}
+            onBlur={() => setFocus('')}
+            onChange={() => setError('')}
+            onClick={(e) => { const form = e.currentTarget; setTimeout(() => setPeek(!!form.querySelector('.pw [aria-pressed="true"]'))); }}>
             <h1>{title}</h1>
             <Alert>{error}</Alert>
             {signup && <label className="line"><span>Full name</span><input value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" /><User size={18} aria-hidden /></label>}

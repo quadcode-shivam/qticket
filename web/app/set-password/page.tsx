@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { supabase } from '@/lib/supabase';
 import { friendly } from '@/lib/format';
+import { AuthScene } from '@/lib/auth-scene';
 import { Alert, Button, Field, Logo, Spinner, useProfile } from '@/lib/ui';
 
 export default function SetPassword() {
@@ -16,7 +17,7 @@ export default function SetPassword() {
   const strength = Math.min(100, a.length * 7 + (/\d/.test(a) ? 15 : 0) + (/[^A-Za-z0-9]/.test(a) ? 15 : 0));
   return (
     <div className="auth">
-      <aside className="auth-art"><Logo /><img src="/illus/booking.svg" alt="" /><p>Keep your account safe with a password only you know.</p></aside>
+      <aside className="auth-art"><Logo /><AuthScene mood={done ? 'success' : error ? 'error' : a || b ? 'hide' : 'idle'} typed={0} /><p>Keep your account safe with a password only you know.</p></aside>
       <main className="auth-main"><div className="auth-form">
         <h1>Set your password</h1>
         {!profile ? <Link className="btn" href="/login">Sign in first</Link> : <>
