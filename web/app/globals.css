@@ -743,7 +743,7 @@ h1, h2, h3 { font-weight: 600; }
 @media (max-width: 720px) { .onboard { display: flex; } }
 
 /* content sharpens into place */
-.main > *, .wrap > section, .wrap > .col, .wrap > .row, .wrap > div.glass, .stats > * { animation: blurin .5s ease both; }
+.main > *, .wrap > section, .wrap > .col, .wrap > .row, .wrap > div.glass, .stats > * { animation: blurin .9s var(--ease) both; }
 .stats > :nth-child(2) { animation-delay: .06s; } .stats > :nth-child(3) { animation-delay: .12s; } .stats > :nth-child(4) { animation-delay: .18s; }
 @keyframes blurin { from { opacity: 0; filter: blur(10px); translate: 0 16px; } to { opacity: 1; filter: none; translate: 0 0; } }
 
@@ -767,12 +767,20 @@ h1, h2, h3 { font-weight: 600; }
   body:has(.dock) .toast { bottom: 24px; }
   .dock { left: 12px; top: 12px; bottom: 12px; width: 96px; height: auto; transform: none; display: flex; flex-direction: column; justify-content: center; padding: 0; }
   .dockpill { inset: 0 22px 0 0; }
-  .dockmark { left: 0; top: calc(50% + (var(--i) - (var(--n) - 1) / 2) * 64px); width: 96px; height: 0; margin: 0; transition: top .45s cubic-bezier(.34,1.35,.5,1); }
+  .dockmark { left: 0; top: calc(50% + (var(--i) - (var(--n) - 1) / 2) * 64px); width: 96px; height: 0; margin: 0; transition: top .8s cubic-bezier(.34,1.3,.4,1); }
   .dockmark > svg { left: 26px; top: -20px; transform: rotate(90deg); }
   .dockmark .orb { left: 35px; top: -29px; }
   .dock .dockitem { flex: none; width: 74px; height: 64px; min-height: 0; justify-content: center; padding: 0; }
-  .dock .dockitem > span { position: absolute; left: calc(100% + 30px); top: 50%; z-index: 2; translate: -6px -50%; padding: 8px 13px; border-radius: 12px; background: var(--ink); color: #fff; font-size: 13px; font-weight: 600; box-shadow: 0 8px 20px rgba(17,17,20,.25); opacity: 0; pointer-events: none; transition: opacity .15s, translate .15s; }
-  .dock .dockitem:hover > span, .dock .dockitem:focus-visible > span { opacity: 1; translate: 0 -50%; }
+  /* The name stays for screen readers; sighted users see it on the button that grows out of the menu. */
+  .dock .dockitem > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .dock .dockitem > svg { transition: opacity .25s; }
+  .dock .dockitem:hover > svg, .dock .dockitem:focus-visible > svg { opacity: 0; }
+  .dock .dockitem > .flyout { position: absolute; left: 35px; top: 3px; z-index: 3; display: flex; align-items: center; gap: 10px; height: 58px; padding: 0 22px 0 13px; border: 4px solid var(--ink); border-radius: 999px; background: var(--accent); color: #fff; font-style: normal; font-size: 14px; font-weight: 700; white-space: nowrap; visibility: hidden; opacity: 0; translate: -18px 0; clip-path: inset(-24px 100% -24px -4px); transition: clip-path .6s var(--ease), translate .6s var(--ease), opacity .35s ease, visibility 0s .6s; }
+  /* Concave corners, so the edge of the menu flows into the button. */
+  .dock .flyout::before, .dock .flyout::after { content: ''; position: absolute; left: 34px; width: 16px; height: 16px; pointer-events: none; }
+  .dock .flyout::before { top: -19px; background: radial-gradient(circle at 100% 0, transparent 15.5px, var(--ink) 16px); }
+  .dock .flyout::after { bottom: -19px; background: radial-gradient(circle at 100% 100%, transparent 15.5px, var(--ink) 16px); }
+  .dock .dockitem:hover > .flyout, .dock .dockitem:focus-visible > .flyout { visibility: visible; opacity: 1; translate: 0 0; clip-path: inset(-24px -24px -24px -4px); transition: clip-path .6s var(--ease), translate .6s var(--ease), opacity .25s ease, visibility 0s; }
   .dock .dockitem .count { top: 8px; left: calc(50% + 6px); }
   .docksheet { left: 108px; bottom: max(12px, calc(50% - 210px)); margin-left: 0; width: 330px; }
 }
@@ -802,3 +810,24 @@ h1, h2, h3 { font-weight: 600; }
 
 /* The organiser and admin pages are one column. Wrapping would let a wide child push the column past the screen. */
 .shell.wrap { flex-wrap: nowrap; }
+
+/* Motion, the same everywhere: one easing curve, quick on touch, slower when things arrive. */
+:root { --ease: cubic-bezier(.22,1,.36,1); }
+.flyout { display: none; }
+/* :where() has no weight, so components with their own transition keep it. */
+:where(a, button, input, select, textarea, summary, label, .chip, .glass, .card, tr, .docksheet) { transition: color .35s var(--ease), background-color .35s var(--ease), border-color .35s var(--ease), box-shadow .45s var(--ease), translate .45s var(--ease), scale .3s var(--ease); }
+.btn, a.btn, .round { transition: color .35s var(--ease), background-color .35s var(--ease), border-color .35s var(--ease), box-shadow .45s var(--ease), translate .45s var(--ease), transform .25s var(--ease), filter .35s var(--ease); }
+@media (hover: hover) { :where(.btn:not(:disabled), .round:not(:disabled), .chip:is(a, button)):hover { translate: 0 -2px; } }
+:where(button:not(:disabled), a.btn):active { scale: .97; }
+.main > :nth-child(2), .wrap > section:nth-of-type(2) { animation-delay: .1s; }
+.main > :nth-child(3), .wrap > section:nth-of-type(3) { animation-delay: .2s; }
+.main > :nth-child(n+4), .wrap > section:nth-of-type(n+4) { animation-delay: .3s; }
+.grid > *, .rail > *, tbody > tr { animation: rise .8s var(--ease) backwards; }
+.grid > :nth-child(2), .rail > :nth-child(2), tbody > tr:nth-child(2) { animation-delay: .06s; }
+.grid > :nth-child(3), .rail > :nth-child(3), tbody > tr:nth-child(3) { animation-delay: .12s; }
+.grid > :nth-child(4), .rail > :nth-child(4), tbody > tr:nth-child(4) { animation-delay: .18s; }
+.grid > :nth-child(n+5), .rail > :nth-child(n+5), tbody > tr:nth-child(n+5) { animation-delay: .24s; }
+.menu { animation: grow .4s var(--ease); }
+.toast { animation: rise .6s var(--ease) backwards; }
+@keyframes rise { from { opacity: 0; translate: 0 18px; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; transition-delay: 0s !important; } }

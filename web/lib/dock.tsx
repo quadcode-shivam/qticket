@@ -34,7 +34,8 @@ export function Dock({ left, centre, right, more }: { left: DockItem[]; centre: 
   const Active = spot >= 0 ? tabs[spot]?.icon : undefined;
 
   const item = ({ href, label, icon: Icon, onClick, count }: DockItem, current: boolean) => {
-    const inside = <><Icon size={21} aria-hidden /><span>{label}</span>{!!count && <b className="count">{count}</b>}</>;
+    // "flyout" is the button that grows out of the side menu on hover (desktop only).
+    const inside = <><Icon size={21} aria-hidden /><span>{label}</span>{!!count && <b className="count">{count}</b>}<i className="flyout" aria-hidden="true"><Icon size={21} />{label}</i></>;
     const cls = `dockitem ${current ? 'on' : ''}`;
     return href
       ? <Link key={label} href={href} className={cls} aria-current={current ? 'page' : undefined} onClick={() => { lastPicked = label; }}>{inside}</Link>

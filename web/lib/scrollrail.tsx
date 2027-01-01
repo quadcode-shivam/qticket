@@ -45,7 +45,7 @@ export function ScrollRail() {
     let top = window.scrollY;
     if (Math.abs(y - (PAD + pos.at * track)) > 18) {
       top = Math.min(1, Math.max(0, (y - PAD) / track)) * pos.max;
-      to(top);
+      window.scrollTo({ top, behavior: 'smooth' }); // glide there; dragging stays 1:1 with the hand
     }
     drag.current = { y: e.clientY, top };
   }
